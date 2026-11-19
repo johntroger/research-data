@@ -7,7 +7,8 @@
 | # | Thay đổi | Lý do |
 | :--- | :--- | :--- |
 | 1 | Thêm `docs/extraction-v2.md`: khung bóc tách v2 cho bài mới (phân loại bài; lõi gồm thẻ cốt lõi, đo lường, kiểm định, ma trận tương quan; phần sâu tùy chọn; một tệp văn bản và schema thu gọn; hồ sơ trích mỗi bài; kiểm mù định kỳ khi chạy hàng loạt) và kế hoạch bài thử với tiêu chí đặt trước. Trạng thái: **đề xuất, chờ bài thử**; mục lục và dòng trạng thái của kế hoạch trỏ tới đây | Chủ dự án muốn chốt cách bóc tách trước khi nạp số lượng lớn. Số đo trên 15 gói việc: mỗi trang bị chép hai lần (20.800 token mỗi bài), schema 19.000 token có thể còn 9.000; mức tiết kiệm đầu ra thật khoảng 25–35% (không phải 50% như ước lúc đầu); 45% kiểm định của các study thực nghiệm không có hệ số vì schema thiếu chỗ ghi F, df, η² |
-| 2 | Rà Zotero: các thư mục được phép chỉ còn 4 bài mới (đều là khảo sát) | Không đủ loại cho bài thử; chủ dự án chọn ghép bài cũ hay chờ thêm bài |
+| 2 | Rà Zotero: các thư mục được phép chỉ còn 4 bài mới (theo abstract: 1 thực nghiệm hiện trường, 3 khảo sát) | Không đủ loại cho bài thử |
+| 3 | Chủ dự án chọn **ghép bài cũ**: danh sách 9 bài (4 mới + Sansome 2024, Palmatier 2009, Cambier 2020, Siegel 2014, Kietzmann 2011) phủ PLS-SEM, CB-SEM, thực nghiệm, nhiều study, không đánh mã giả thuyết, bài khái niệm; lượt C trên 3 bài | Đủ loại mà không cần thêm bài; bản đầy đủ của bài cũ làm mốc so, dữ liệu web không đổi |
 
 ### Version 3.9.114 (so với 3.9.113)
 

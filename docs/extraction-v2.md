@@ -81,6 +81,22 @@ Thả bài vào Zotero → một lệnh nạp và phân loại → xuất gói h
 * **Ghép bài cũ (đề xuất):** 4 bài mới + 4–6 bài đã trích đầy đủ để đủ loại (thực nghiệm, nhiều study, không đánh mã giả thuyết, khái niệm). Bản đầy đủ đã có làm mốc so độ đầy đủ và giá trị, nên lượt C chỉ cần chạy lại trên 2–3 bài để đo token thật. Dữ liệu web của bài cũ giữ nguyên; bản lõi chỉ dùng để so.
 * **Chờ thêm bài mới:** chủ dự án thêm bài thực nghiệm và bài khái niệm vào các thư mục được phép (hoặc đồng ý thư mục khác).
 
+**Đã chọn: ghép bài cũ** (chủ dự án quyết định 19/11/2026). Danh sách 9 bài; bài cũ ưu tiên bản hiện có do tác tử Claude trích để so cùng nguồn:
+
+| Bài | Mới / cũ | Loại | Phủ tầng nào | Lượt |
+| :--- | :--- | :--- | :--- | :--- |
+| Romani et al. (2013), Journal of Business Ethics | Mới | Thực nghiệm hiện trường, trung gian và điều tiết | Thực nghiệm | A, B, C |
+| Kumar et al. (2023), Journal of Retailing and Consumer Services | Mới | Khảo sát, N = 397 | Khảo sát SEM | A, B, C |
+| Simon & Tossan (2018), Journal of Business Research | Mới | Khảo sát (khung quan hệ) | Khảo sát SEM | A, B |
+| Soscia (2007), Psychology & Marketing | Mới | Khảo sát (thẩm định, cảm xúc, hành vi) | Khảo sát | A, B |
+| Sansome et al. (2024) | Cũ (Claude, 1% ⚠) | Khảo sát PLS-SEM, 8 giả thuyết | PLS-SEM | A, B, C |
+| Palmatier et al. (2009) | Cũ (Claude, 4% ⚠) | Thực nghiệm phòng lab + khảo sát CB-SEM, 2 study | Thực nghiệm, CB-SEM | A, B |
+| Cambier & Poncin (2020) | Cũ (Claude, 3% ⚠) | 6 study, thực nghiệm trực tuyến + khảo sát | Nhiều study | A, B |
+| Siegel et al. (2014) | Cũ (Claude, 10% ⚠) | 4 study, thực nghiệm, **không đánh mã giả thuyết** | Không mã giả thuyết | A, B |
+| Kietzmann et al. (2011) | Cũ (Codex) | Khái niệm | Thẻ nhẹ | A, B |
+
+Thiết kế và phương pháp của 4 bài mới ghi theo abstract trong Zotero; xác nhận khi phân loại bài. Lượt C chạy trên 3 bài (2 mới, 1 cũ): vừa đo token thật của cách hiện nay, vừa cho mốc so độ đầy đủ của 2 bài mới (bài cũ đã có mốc). Bản lõi của 5 bài cũ chỉ dùng để so, **không thay dữ liệu đang hiện trên web**.
+
 **Lượt chạy:**
 
 | Lượt | Bài | Mục đích |
@@ -102,5 +118,5 @@ Thả bài vào Zotero → một lệnh nạp và phân loại → xuất gói h
 
 ## 8. Việc cần chủ dự án quyết
 
-* Chọn cách lấy đủ bài thử (mục 7): ghép bài cũ, hay chờ thêm bài mới.
+* ~~Chọn cách lấy đủ bài thử (mục 7)~~: đã chọn ghép bài cũ (19/11/2026).
 * **Điều khoản nhà xuất bản:** gửi toàn văn hàng trăm bài có bản quyền cho công cụ AI có thể vướng điều khoản thuê bao của thư viện (Mục 7, `docs/ux-spec.md`). Rủi ro tăng theo số bài; đây là quyết định của chủ dự án.
