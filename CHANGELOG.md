@@ -2,6 +2,13 @@
 
 > Tách từ `PROJECT_PLAN.md` (Mục 0) ở bước 0.9. Phiên bản mới nhất ở trên cùng.
 
+### Version 3.9.115 (so với 3.9.114)
+
+| # | Thay đổi | Lý do |
+| :--- | :--- | :--- |
+| 1 | Thêm `docs/extraction-v2.md`: khung bóc tách v2 cho bài mới (phân loại bài; lõi gồm thẻ cốt lõi, đo lường, kiểm định, ma trận tương quan; phần sâu tùy chọn; một tệp văn bản và schema thu gọn; hồ sơ trích mỗi bài; kiểm mù định kỳ khi chạy hàng loạt) và kế hoạch bài thử với tiêu chí đặt trước. Trạng thái: **đề xuất, chờ bài thử**; mục lục và dòng trạng thái của kế hoạch trỏ tới đây | Chủ dự án muốn chốt cách bóc tách trước khi nạp số lượng lớn. Số đo trên 15 gói việc: mỗi trang bị chép hai lần (20.800 token mỗi bài), schema 19.000 token có thể còn 9.000; mức tiết kiệm đầu ra thật khoảng 25–35% (không phải 50% như ước lúc đầu); 45% kiểm định của các study thực nghiệm không có hệ số vì schema thiếu chỗ ghi F, df, η² |
+| 2 | Rà Zotero: các thư mục được phép chỉ còn 4 bài mới (đều là khảo sát) | Không đủ loại cho bài thử; chủ dự án chọn ghép bài cũ hay chờ thêm bài |
+
 ### Version 3.9.114 (so với 3.9.113)
 
 Sửa nhóm E, F, G sau đợt rà soát 19/11/2026.

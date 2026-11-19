@@ -10,7 +10,7 @@
 
 Kế hoạch được chia thành nhiều file (bước 0.9). Số mục giữ nguyên như bản gốc v3.9. Phiên bản hiện hành là mục trên cùng của [CHANGELOG.md](CHANGELOG.md).
 
-**Trạng thái (19/11/2026):** web công khai chạy tại `https://research-data-five.vercel.app` từ 23/10/2026 (Giai đoạn 0, 1, 1b, 2, 3a, 4 xong; các nhóm P1–P5 sau đánh giá giao diện xong). Còn mở: kiểm tra bài bị rút (`retraction-check.yml`), hồi quy bộ bài giả lập (`regression.yml`), ghi ngược Zotero, form báo lỗi có Turnstile, trang Lý thuyết.
+**Trạng thái (19/11/2026):** web công khai chạy tại `https://research-data-five.vercel.app` từ 23/10/2026 (Giai đoạn 0, 1, 1b, 2, 3a, 4 xong; các nhóm P1–P5 sau đánh giá giao diện xong). **Đang làm:** chốt khung bóc tách v2 cho bài mới bằng bài thử trước khi nạp số lượng lớn ([docs/extraction-v2.md](docs/extraction-v2.md)). Còn mở: kiểm tra bài bị rút (`retraction-check.yml`), hồi quy bộ bài giả lập (`regression.yml`), ghi ngược Zotero, form báo lỗi có Turnstile, trang Lý thuyết.
 
 | Mục | Nội dung | File |
 | :--- | :--- | :--- |
@@ -30,6 +30,7 @@ Kế hoạch được chia thành nhiều file (bước 0.9). Số mục giữ n
 | — | **Danh sách lý thuyết và khái niệm chuẩn khởi tạo** (bước 0.14) | [docs/canonical-lists.md](docs/canonical-lists.md) |
 | — | **Nhật ký bước** (chi tiết và kết quả thử của Giai đoạn 2, A.1–A.6, Giai đoạn 4, P1–P5) | [docs/step-log.md](docs/step-log.md) |
 | — | **Hướng dẫn dùng hằng ngày** (thêm bài, đưa lên web) | [docs/usage.md](docs/usage.md) |
+| — | **Khung bóc tách v2** (lõi + phần sâu) và kế hoạch bài thử, áp dụng cho bài mới; *đề xuất, chờ bài thử* | [docs/extraction-v2.md](docs/extraction-v2.md) |
 
 ---
 

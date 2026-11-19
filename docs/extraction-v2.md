@@ -1,0 +1,106 @@
+# Khung bóc tách v2 (lõi + phần sâu) và kế hoạch bài thử
+
+> **Trạng thái: đề xuất, chờ bài thử** (chủ dự án yêu cầu 19/11/2026). Chỉ áp dụng cho **bài mới**; 36 bài đã nhập giữ nguyên dữ liệu đầy đủ. Chỉ được dùng cho số lượng lớn khi bài thử ở mục 7 đạt mọi tiêu chí. Khi chốt sẽ có phiên bản prompt `core-2.0` và schema mới, ghi vào CHANGELOG.
+>
+> Căn cứ: số đo trên 15 gói việc đã có câu trả lời (tác tử Claude và Codex, trung bình 18 trang). Token trong tài liệu này **ước bằng số ký tự chia 4**; số thật chỉ có sau bài thử.
+
+## 1. Mục tiêu
+
+Mỗi bài cho ra **thẻ cốt lõi**: đủ để nhà nghiên cứu nắm bài trong 30 giây, đánh giá trong 3 phút, và dùng lại cho nghiên cứu của mình (đo lường, khoảng trống). Tìm theo quan hệ, Ma trận và Bản đồ bằng chứng vẫn chạy được. Phần chỉ cần cho meta-analysis thì chạy riêng khi cần.
+
+## 2. Phân loại bài trước khi trích
+
+| Loại (`paper_type`) | Đường đi |
+| :--- | :--- |
+| `empirical_quant`, `mixed` | **Lõi đầy đủ** (mục 3) |
+| `empirical_qual`, `conceptual`, các loại tổng quan, `meta_analysis` | **Thẻ nhẹ**: các mục cấp bài của mục 3.1, không có bảng giả thuyết |
+| Bản scan không có lớp chữ | `pnpm worker ocr --paper X` trước |
+| Trùng mã băm PDF | Bỏ qua |
+
+Không chắc thì xếp vào định lượng (thà trích thừa còn hơn mất dữ liệu).
+
+## 3. Phạm vi lõi
+
+### 3.1. Cấp bài (một tệp `paper.json`)
+
+| Mục | Trường | Ghi chú |
+| :--- | :--- | :--- |
+| Câu tóm lược | `one_line_summary` (mới) | Một câu "X ảnh hưởng Y qua Z ở bối cảnh C"; ◇, kèm câu trích |
+| Khoảng trống, câu hỏi nghiên cứu | `research_gap`, `research_question` | Câu hỏi nghiên cứu đang ở lượt "tóm tắt" riêng: **gộp vào đây**, bỏ lượt đó |
+| Đóng góp | `theoretical_contributions` | **Tối đa 3** (hiện 8) |
+| Lý thuyết | `theories` | Chỉ vai trò `framing`, `hypothesis_derivation`, `tested`, `extended`; **bỏ `mentioned`** |
+| Bối cảnh | `country_iso`, `industry_code`, `platform` (mới), `sample_type` | `platform`: Instagram, TikTok, Facebook, website…; null khi không có |
+| Kết quả đáng chú ý | `key_findings` (mới) | **Tối đa 5**, ◇, kèm câu trích; luôn gồm giả thuyết bị bác bỏ |
+| Hàm ý thực tiễn | `practical_implications` | Tối đa 2 |
+| Giới hạn, hướng nghiên cứu | `limitations`, `future_directions` | Tối đa 3 mỗi loại |
+
+### 3.2. Cấp study (một tệp `study_<i>.json`, thay 4 tệp hiện nay)
+
+* **Thiết kế và mẫu:** `research_design`, `experimental_design`, `time_design`, `n` (kèm bằng chứng), `analysis_method`, `software`, CMB (`cmb_procedural`, `cmb_statistical`).
+* **Đo lường** các khái niệm trong mô hình: `construct_label_original`, `definition` (khi có), `scale_source`, `n_items`, `alpha`, `CR`, `AVE`, `order`, `parent_label_original`, bằng chứng.
+* **Kiểm định** (giữ cả kiểm định không đặt giả thuyết: 56% số kiểm định nhưng chỉ 11% đầu ra, làm Tìm theo quan hệ rộng hơn):
+  * luôn ghi: `hypothesis_code`, `iv_label_original`, `dv_label_original`, `mediator_labels`, `moderator_labels`, `effect_type`, `estimate_type`, `estimate`, `p_reported_as`, `status`, `evidence`;
+  * ghi khi bài có: `se`, `ci_low`, `ci_high`, `ci_method`, `t_or_z`, `r2_dv`, `indirect_effect`, `boot_ci` (SE, CI, t chỉ khoảng 15 token một kiểm định, 7% bản ghi; cần cho lớp tính lại p và biểu đồ rừng);
+  * **mới, cho bài thực nghiệm:** `test_stat` (loại F / t / χ², giá trị, df) và `effect_size` (η², d…, loại và giá trị). Số đo: 76/169 kiểm định của các study thực nghiệm (45%) không có hệ số nào, chỉ 15 có thống kê kiểm định, vì schema hiện nay không có chỗ ghi F, df, η²;
+  * **bỏ khỏi đầu ra** (máy tự suy ra hoặc thường trống): `significant`, `observed_sign`, `p_value` (suy từ `p_reported_as` và `estimate`), `hypothesized_direction`, `mediation_type`, `interaction_type`, `f2`; biến kiểm soát (`effect_type = control`) và `model_covariates`.
+* **Ma trận tương quan và thống kê mô tả:** giữ trong lõi (trung vị 226 token mỗi bài; 9/15 bài có), nền cho bản đồ bằng chứng và meta-analysis.
+* **Ô điều kiện thực nghiệm:** chỉ các ô của biến phụ thuộc có giả thuyết.
+
+### 3.3. Phần sâu (không chạy mặc định)
+
+Chạy khi chủ dự án yêu cầu cho từng bài (ví dụ để làm meta-analysis): các ô điều kiện còn lại, `simple_slopes`, `index_moderated_mediation`, nội dung item (`items`), `HTMT_max`, biến kiểm soát và `model_covariates`, kiểm tra thao tác, `exclusion_rate`, `endogeneity_method`.
+
+Lưu ý từ số đo: phần sâu **không** chiếm phần lớn đầu ra của bài điển hình (ô thực nghiệm nặng ở 4/15 bài, trung vị gần 0; riêng một bài là 37.000 token). Mức tiết kiệm đầu ra ước khoảng **25–35%**, chủ yếu nhờ bỏ các trường tự suy ra hoặc thường trống.
+
+## 4. Cách đọc cho tác tử
+
+* **Một tệp văn bản** cho cả bài (mọi trang, theo thứ tự đọc), thay 18 tệp trang. Dạng theo dòng hiển thị **chỉ cho trang có bảng** (30% số trang). Hiện mỗi trang được chép hai lần: 20.800 token trùng mỗi bài.
+* **Schema thu gọn** (bỏ khoảng trắng định dạng): 19.000 → khoảng 9.000 token, không mất chữ nào.
+* Mở PDF chỉ cho bảng hoặc hình khó đọc từ văn bản.
+* Đọc một lần, viết `paper.json` và một tệp cho mỗi study.
+
+Ước tính đầu vào một bài 18 trang: khoảng 62.000 → 38.000 token. Chưa tính phần ngữ cảnh gửi lại sau mỗi lần gọi công cụ (chưa đo).
+
+## 5. Kiểm chứng
+
+Giữ nguyên các lớp máy (Mục 6.3–6.5) và ngưỡng tự nhập: tỷ lệ vấn đề ≤ 20%. Mục AI diễn đạt lại (`one_line_summary`, `key_findings`) luôn ◇. Thêm:
+
+* **Hồ sơ trích** của mỗi bài: `full` (36 bài cũ), `core`, `core+deep`. Web và các con số chất lượng không so lẫn các hồ sơ.
+* **Kiểm mù định kỳ khi chạy hàng loạt:** cứ 20 bài kiểm 1 bài (một tác tử model khác liệt kê mọi kiểm định và chấm 10 giá trị ✓); kết quả vào báo cáo lô. Lớp kiểm độ đầy đủ hiện chỉ dựa vào mã giả thuyết (H1…) và chú thích bảng, nên kiểm định không đánh mã có thể bị sót mà máy không biết.
+
+## 6. Chạy hàng loạt (sau khi chốt)
+
+Thả bài vào Zotero → một lệnh nạp và phân loại → xuất gói hàng loạt → vài tác tử chạy song song → tự kiểm, tự nhập bài đạt ngưỡng → đưa lên prod → báo cáo lô (đạt, giữ lại và lý do, kết quả kiểm mù). Chủ dự án chỉ xem bài bị giữ lại. Ánh xạ khái niệm chuyển sang máy đề xuất, chủ dự án duyệt theo lô.
+
+## 7. Bài thử
+
+**Bài:** 8–10 bài chia theo loại: 2 khảo sát PLS-SEM, 2 khảo sát CB-SEM, 2 thực nghiệm (ít nhất 1 bài không đánh mã giả thuyết), 1 bài nhiều study, 1 bài khái niệm hoặc tổng quan; thêm 1 bản scan nếu có.
+
+**Bài có sẵn (rà Zotero ngày 19/11/2026):** các thư mục được phép có 40 mục, 36 đã trong kho; chỉ còn **4 bài mới**, đều là khảo sát: Romani et al. (2013, CSR và gratitude), Simon & Tossan (2018, brand–consumer social sharing), Kumar et al. (2023, perceived brand ethicality và engagement), Soscia (2007, gratitude, delight, guilt). Không đủ loại, nên có hai cách:
+
+* **Ghép bài cũ (đề xuất):** 4 bài mới + 4–6 bài đã trích đầy đủ để đủ loại (thực nghiệm, nhiều study, không đánh mã giả thuyết, khái niệm). Bản đầy đủ đã có làm mốc so độ đầy đủ và giá trị, nên lượt C chỉ cần chạy lại trên 2–3 bài để đo token thật. Dữ liệu web của bài cũ giữ nguyên; bản lõi chỉ dùng để so.
+* **Chờ thêm bài mới:** chủ dự án thêm bài thực nghiệm và bài khái niệm vào các thư mục được phép (hoặc đồng ý thư mục khác).
+
+**Lượt chạy:**
+
+| Lượt | Bài | Mục đích |
+| :--- | :--- | :--- |
+| A. Lõi v2, Opus | Tất cả | Chất lượng của lõi |
+| B. Lõi v2, Sonnet | Tất cả | Model rẻ hơn có đạt không |
+| C. Cách hiện nay (đầy đủ), Opus | 3 bài | So token và độ đầy đủ trên cùng bài |
+
+**Tiêu chí đạt (đặt trước khi chạy):**
+
+1. Tỷ lệ vấn đề ≤ 20% ở **mọi** bài, trung vị ≤ 10%.
+2. **Không sót giả thuyết có mã nào**; kiểm định không đánh mã bị sót ≤ 5%, theo kiểm mù độ đầy đủ.
+3. Kiểm mù 10 giá trị ✓ mỗi bài: **0 giá trị sai**.
+4. Bài thực nghiệm: mọi kiểm định có giả thuyết đều có hệ số hoặc thống kê kiểm định.
+5. **Token thật** (từ báo cáo sử dụng của tác tử, không ước theo ký tự) của lượt A giảm ≥ 30% so với lượt C trên cùng bài.
+6. Sonnet được làm mặc định khi đạt tiêu chí 1–4; nếu không, Opus.
+
+Đạt hết thì chốt `core-2.0` cho số lượng lớn. Trượt tiêu chí nào thì sửa đúng chỗ đó và chạy lại phần liên quan.
+
+## 8. Việc cần chủ dự án quyết
+
+* Chọn cách lấy đủ bài thử (mục 7): ghép bài cũ, hay chờ thêm bài mới.
+* **Điều khoản nhà xuất bản:** gửi toàn văn hàng trăm bài có bản quyền cho công cụ AI có thể vướng điều khoản thuê bao của thư viện (Mục 7, `docs/ux-spec.md`). Rủi ro tăng theo số bài; đây là quyết định của chủ dự án.
