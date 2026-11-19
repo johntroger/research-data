@@ -7,8 +7,11 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { CODEBOOK_VERSION, type ExtractionSchemaName, SCHEMA_VERSION } from "@research-data/schema";
+import { CODEBOOK_VERSION, CORE_SCHEMA_VERSION, type CoreSchemaName, type ExtractionSchemaName, SCHEMA_VERSION } from "@research-data/schema";
+import { CORE_PROMPT_VERSION } from "../extract/core-prompt.js";
 import { FULL_PROMPT_VERSION, STUDY_PART_NAMES } from "../extract/full-prompt.js";
+import { parseCoreAnswer } from "./core.js";
+import { CORE_FILES, coreStudyFileName } from "./packet-core.js";
 import { parseAnswer } from "../extract/parse.js";
 import { sha256 } from "../pdf/text-layer.js";
 import { PACKET_FILES, type PacketMeta, paperFileName, studyFileName } from "./packet.js";
@@ -78,7 +81,10 @@ export async function checkPacket(dir: string, options: { writeFeedback?: boolea
     errors.push({ file: PACKET_FILES.meta, message: "is not valid JSON; export the packet again" });
     return finish();
   }
-  const current = { promptVersion: FULL_PROMPT_VERSION, schemaVersion: SCHEMA_VERSION, codebookVersion: CODEBOOK_VERSION };
+  const core = meta.profile === "core";
+  const current = core
+    ? { promptVersion: CORE_PROMPT_VERSION, schemaVersion: CORE_SCHEMA_VERSION, codebookVersion: CODEBOOK_VERSION }
+    : { promptVersion: FULL_PROMPT_VERSION, schemaVersion: SCHEMA_VERSION, codebookVersion: CODEBOOK_VERSION };
   for (const key of ["promptVersion", "schemaVersion", "codebookVersion"] as const) {
     if (meta[key] !== current[key]) errors.push({ file: PACKET_FILES.meta, message: `${key} is ${meta[key]}, the current one is ${current[key]}: export the packet again` });
   }
@@ -90,6 +96,40 @@ export async function checkPacket(dir: string, options: { writeFeedback?: boolea
   // 2. The answer files.
   const present = new Set(await readdir(outDir).catch(() => [] as string[]));
   const expected = new Set<string>();
+
+  if (core) {
+    // Core profile (docs/extraction-v2.md): paper.json, then one study_<i>.json per study of paper.json.
+    const readCore = async <N extends CoreSchemaName>(file: string, name: N) => {
+      expected.add(file);
+      if (!present.has(file)) {
+        errors.push({ file: rel(file), message: "file is missing" });
+        return null;
+      }
+      const text = await readFile(path.join(outDir, file), "utf8");
+      const parsed = parseCoreAnswer(name, text);
+      if (!parsed.ok) {
+        errors.push({ file: rel(file), message: parsed.error });
+        return null;
+      }
+      validFiles++;
+      const long = evidenceObjects(JSON.parse(text)).filter((e) => words(e.quote) > MAX_QUOTE_WORDS);
+      if (long.length) warnings.push({ file: rel(file), message: `${long.length} quote(s) longer than ${MAX_QUOTE_WORDS} words (rule 3), for example at ${long.slice(0, MAX_LISTED).map((e) => e.at).join(", ")}` });
+      return parsed.data;
+    };
+    const paper = await readCore(CORE_FILES.paper, "paper");
+    if (paper) {
+      studies = paper.studies.length;
+      for (const [i, s] of paper.studies.entries()) {
+        const study = await readCore(coreStudyFileName(i + 1), "study");
+        if (study && study.study_label !== s.study_label) errors.push({ file: rel(coreStudyFileName(i + 1)), message: `study_label is "${study.study_label}", but study ${i + 1} of paper.json is "${s.study_label}"` });
+      }
+    } else {
+      warnings.push({ file: rel(CORE_FILES.paper), message: "the study files cannot be checked until paper.json is valid" });
+    }
+    for (const file of [...present].sort()) if (!expected.has(file)) warnings.push({ file: rel(file), message: "is not an expected answer file and will be ignored" });
+    return finish();
+  }
+
   const read = async <S extends ExtractionSchemaName>(file: string, pass: S) => {
     expected.add(file);
     if (!present.has(file)) {

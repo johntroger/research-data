@@ -31,6 +31,8 @@ export interface PacketMeta {
   promptVersion: string;
   schemaVersion: string;
   codebookVersion: string;
+  /** Extraction profile (docs/extraction-v2.md): "core" packets come from packet-core.ts; absent means the full extraction. */
+  profile?: "full" | "core";
 }
 
 export const PACKET_FILES = { meta: "packet.json", pdf: "paper.pdf", instructions: "INSTRUCTIONS.md", agents: "AGENTS.md", feedback: "FEEDBACK.md", out: "out" } as const;

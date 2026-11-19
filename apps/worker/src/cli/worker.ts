@@ -8,7 +8,9 @@
  *   pnpm worker report                cost per paper, unit price and projection
  *   pnpm worker batch submit [--limit N] [--paper X] [--compare] [--yes] | poll [--wait [minutes]] | status   (step 1.7)
  *   pnpm worker manual export --paper X [--code NAME] [--force]   work packet for an external extractor such as Codex (step 1b.8a)
+ *   pnpm worker manual export --pdf FILE --code NAME [--profile core]   a packet straight from a PDF, no database (pilot, docs/extraction-v2.md)
  *   pnpm worker manual check <packet> [--no-feedback]   validate the answers in a packet's out/ (no database, no keys; step 1b.8b)
+ *   pnpm worker manual score <packet>   machine checks on a packet's answers, no database (pilot, docs/extraction-v2.md)
  *   pnpm worker manual import <packet>|--all --tool codex --model <name> [--yes] [--no-backup]   publish a packet's answers, replacing the paper's data (step 1b.8c; preview without --yes)
  *   pnpm worker republish [--paper X] [--yes]   publish the saved extractions again with the current checks (no API call)
  *   pnpm worker oa [--paper X] [--target prod] [--yes]   ask Unpaywall about each paper and set who may download its PDF (step 2.2c)
@@ -22,7 +24,8 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { geminiConfig, loadEnv, packetsDir, REPO_ROOT, zoteroConfig } from "../config.js";
 import { checkPacket, formatCheck } from "../manual/check.js";
-import { checkCode, exportPacket, findPaper } from "../manual/export.js";
+import { checkCode, exportPacket, exportPacketFromFile, findPaper, type PacketProfile } from "../manual/export.js";
+import { formatScore, scorePacket } from "../manual/score.js";
 import { backupFile, importPacket, manualVersions, once, pgDumpViaDocker } from "../manual/import.js";
 import { connect, prodDbUrl } from "../db/client.js";
 import { lookupAll, saveOa } from "../db/oa.js";
@@ -909,19 +912,58 @@ async function manual(args: string[]): Promise<number> {
     return result.ok ? 0 : 2;
   }
   if (sub === "import") return manualImport(rest);
+  if (sub === "score") {
+    // No database: the machine checks on a packet's answers, for the pilot of docs/extraction-v2.md.
+    const target = rest.find((a) => !a.startsWith("--"));
+    if (!target) {
+      console.error("Usage: pnpm worker manual score <packet name or folder>");
+      return 1;
+    }
+    const dir = /[\\/:]/.test(target) ? path.resolve(target) : path.join(packetsDir(), checkCode(target));
+    try {
+      console.log(formatScore(await scorePacket(dir, REPO_ROOT)));
+      return 0;
+    } catch (error) {
+      console.error((error as Error).message);
+      return 1;
+    }
+  }
   if (sub !== "export") {
-    console.error("Usage: pnpm worker manual export --paper X [--code NAME] [--force] | manual check <packet> | manual import <packet>|--all --tool T --model M [--yes] [--no-backup]");
+    console.error("Usage: pnpm worker manual export --paper X | --pdf FILE --code NAME [--code NAME] [--profile full|core] [--force] | manual check <packet> | manual score <packet> | manual import <packet>|--all --tool T --model M [--yes] [--no-backup]");
     return 1;
   }
   const paper = option(rest, "--paper");
+  const pdfFile = option(rest, "--pdf");
+  const profileOption = option(rest, "--profile") ?? "full";
+  if (profileOption !== "full" && profileOption !== "core") {
+    console.error('--profile must be "full" or "core" (core: docs/extraction-v2.md, pilot)');
+    return 1;
+  }
+  const profile: PacketProfile = profileOption;
+  if (pdfFile) {
+    // No database: a packet straight from a PDF (the pilot runs on papers that are not imported yet).
+    const code = option(rest, "--code");
+    if (!code) {
+      console.error("--code NAME is required with --pdf");
+      return 1;
+    }
+    try {
+      const result = await exportPacketFromFile({ repoRoot: REPO_ROOT, packetsRoot: packetsDir(), pdfFile: path.resolve(pdfFile), code, force: rest.includes("--force"), profile });
+      console.log(`Packet "${code}" (${profile}) for ${path.basename(pdfFile)} (${result.fileHash.slice(0, 12)})\n  folder: ${result.dir}`);
+      return 0;
+    } catch (error) {
+      console.error((error as Error).message);
+      return 1;
+    }
+  }
   if (!paper) {
-    console.error("--paper X is required (a part of the title, or the start of the file hash)");
+    console.error("--paper X (a part of the title, or the start of the file hash) or --pdf FILE --code NAME is required");
     return 1;
   }
   const db = await connect();
   try {
     const code = option(rest, "--code");
-    const result = await exportPacket(db, { repoRoot: REPO_ROOT, packetsRoot: packetsDir(), paper, ...(code ? { code } : {}), force: rest.includes("--force") });
+    const result = await exportPacket(db, { repoRoot: REPO_ROOT, packetsRoot: packetsDir(), paper, ...(code ? { code } : {}), force: rest.includes("--force"), profile });
     console.log(`Packet "${result.code}" for: ${result.paper.title ?? result.paper.fileHash.slice(0, 12)}
   folder: ${result.dir}
   Open ONLY this folder in the extractor (Codex…), not the repository, so it cannot see .env.`);
