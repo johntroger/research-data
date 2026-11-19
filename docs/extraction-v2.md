@@ -116,7 +116,23 @@ Thiết kế và phương pháp của 4 bài mới ghi theo abstract trong Zoter
 
 Đạt hết thì chốt `core-2.0` cho số lượng lớn. Trượt tiêu chí nào thì sửa đúng chỗ đó và chạy lại phần liên quan.
 
-## 8. Việc cần chủ dự án quyết
+## 8. Công cụ cho bài thử (đã code 19/11/2026)
+
+| Thành phần | Tệp | Ghi chú |
+| :--- | :--- | :--- |
+| Schema lõi | `packages/schema/src/core.ts` (`CorePaper`, `CoreStudy`, phiên bản `2.0.0-pilot`) | Danh sách giới hạn bằng schema (tối đa 3 / 2 / 3 / 3 / 5); lý thuyết "chỉ nhắc tên" bị từ chối; trường thường trống là tùy chọn |
+| Prompt lõi | `apps/worker/src/extract/core-prompt.ts` (`core-2.0-pilot`) | Dùng lại quy tắc 1–13 của trích đầy đủ; thay quy tắc danh sách bằng quy tắc 14–20 |
+| Gói việc lõi | `apps/worker/src/manual/packet-core.ts` | `paper.txt` một tệp; dạng theo dòng chỉ cho trang có chú thích bảng ở đầu dòng hoặc dày đặc số; hai schema thu gọn |
+| Chuyển lõi sang dạng đầy đủ | `apps/worker/src/manual/core.ts` | Chỉ điền giá trị máy suy ra được (p chính xác, có ý nghĩa, chiều, t từ thống kê in sẵn, CMB yếu); phần chưa có chỗ trong database (câu tóm lược, câu hỏi nghiên cứu, kết quả đáng chú ý, nền tảng, F/χ², độ lớn tác động) để riêng |
+| Lệnh | `pnpm worker manual export --pdf FILE --code NAME --profile core` | Xuất gói thẳng từ PDF, **không cần database** |
+| | `pnpm worker manual check <gói>` | Nhận biết gói lõi qua `profile` trong `packet.json` |
+| | `pnpm worker manual score <gói>` | Chạy các lớp máy kiểm **không cần database**: huy hiệu, tỷ lệ vấn đề, độ đầy đủ, kiểm định thực nghiệm thiếu kết quả, câu AI diễn đạt có câu trích khớp trang, kích thước câu trả lời, token thật (đọc từ `usage.json` do người chạy ghi); ghi `score.json`. Dùng được cho cả gói đầy đủ (lượt C) |
+
+**Đo trên gói thật** (bài Sansome 2024, 15 trang, chưa chạy tác tử): gói lõi khoảng 46.000 token (văn bản 35.200, schema 9.700, hướng dẫn 1.400) so với 73.800 của gói cũ (−38%); 6/15 trang kèm dạng theo dòng.
+
+**Chưa làm (để sau khi bài thử đạt):** lưu các trường mới vào database và hiện lên web; nhập gói lõi vào database (`manual import` hiện chỉ nhận gói đầy đủ); kiểm F/χ² bằng lớp tính lại p.
+
+## 9. Việc cần chủ dự án quyết
 
 * ~~Chọn cách lấy đủ bài thử (mục 7)~~: đã chọn ghép bài cũ (19/11/2026).
 * **Điều khoản nhà xuất bản:** gửi toàn văn hàng trăm bài có bản quyền cho công cụ AI có thể vướng điều khoản thuê bao của thư viện (Mục 7, `docs/ux-spec.md`). Rủi ro tăng theo số bài; đây là quyết định của chủ dự án.

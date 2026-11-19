@@ -2,6 +2,13 @@
 
 > Tách từ `PROJECT_PLAN.md` (Mục 0) ở bước 0.9. Phiên bản mới nhất ở trên cùng.
 
+### Version 3.9.116 (so với 3.9.115)
+
+| # | Thay đổi | Lý do |
+| :--- | :--- | :--- |
+| 1 | Code công cụ cho bài thử bóc tách v2: schema lõi (`packages/schema/src/core.ts`), prompt lõi `core-2.0-pilot`, gói việc lõi (một `paper.txt`, dạng theo dòng chỉ cho trang có bảng, hai schema thu gọn), bộ chuyển lõi sang dạng đầy đủ để dùng nguyên các lớp máy kiểm; `manual export --pdf … --profile core` và `manual score` chạy không cần database; `manual check` nhận gói lõi. 9 test mới (3 bài giả lập qua lõi vẫn không trường nào ẩn hay ⚠ ngoài dự kiến) | Chuẩn bị bài thử của `docs/extraction-v2.md`. Gói lõi thật của một bài 15 trang: khoảng 46.000 token so với 73.800 (−38%) |
+| 2 | Quy tắc nhận trang có bảng: chú thích ở đầu dòng hoặc dày đặc số, không tính câu "as shown in Table 2" | Trên 713 trang, "Table N" ở bất cứ đâu bắt 197 trang, quy tắc mới 165 |
+
 ### Version 3.9.115 (so với 3.9.114)
 
 | # | Thay đổi | Lý do |
