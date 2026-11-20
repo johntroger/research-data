@@ -52,7 +52,8 @@ export function pFacts(printed: string | null): { exact: number | null; signific
 }
 
 function toPath(p: CorePath): PathResult {
-  const { exact, significant } = pFacts(p.p_reported_as);
+  const printedP = p.p_reported_as ?? null;
+  const { exact, significant } = pFacts(printedP);
   const tz = p.t_or_z ?? (p.test_stat && (p.test_stat.type === "t" || p.test_stat.type === "z") ? p.test_stat.value : null);
   return {
     hypothesis_code: p.hypothesis_code,
@@ -68,7 +69,7 @@ function toPath(p: CorePath): PathResult {
     ci_high: p.ci_high ?? null,
     ci_method: p.ci_method ?? null,
     p_value: exact,
-    p_reported_as: p.p_reported_as,
+    p_reported_as: printedP,
     t_or_z: tz,
     r2_dv: p.r2_dv ?? null,
     f2: null,

@@ -67,10 +67,10 @@ export const CorePath = PathResult.pick({
   effect_type: true,
   estimate_type: true,
   estimate: true,
-  p_reported_as: true,
   status: true,
   evidence: true,
 }).extend({
+  p_reported_as: PathResult.shape.p_reported_as.optional().describe("p exactly as printed: '< .001', '= .03', 'n.s.', or the star with its threshold; leave out (or null) when the paper prints none."),
   mediator_labels: z.array(z.string()).optional().describe("Mediators, only for effect_type = indirect; leave out otherwise."),
   moderator_labels: z.array(z.string()).optional().describe("Moderators, only for effect_type = interaction; leave out otherwise."),
   se: optionalNumber(),

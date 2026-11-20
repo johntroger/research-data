@@ -115,6 +115,17 @@ describe("core schemas and the conversion to the full shape", () => {
     expect(full.studies[0]!.measurements.every((m) => m.items.length === 0 && m.HTMT_max === null)).toBe(true);
   });
 
+  it("accepts a path without p_reported_as (the paper printed no p) and reads it as null", () => {
+    const core = fullToCore(SYNTHETIC_PAPERS[0]!.answer);
+    const path0 = { ...core.studies[0]!.paths[0]! } as Record<string, unknown>;
+    delete path0.p_reported_as;
+    const study = { ...core.studies[0]!, paths: [path0] };
+    expect(CORE_SCHEMAS.study.safeParse(study).error?.issues ?? []).toEqual([]);
+    const { full } = coreToFull(core.paper, [study as CoreStudy]);
+    expect(full.studies[0]!.paths[0]!.p_reported_as).toBeNull();
+    expect(full.studies[0]!.paths[0]!.significant).toBeNull();
+  });
+
   it("keeps the parts that have no place in the full shape beside it", () => {
     const core = fullToCore(SYNTHETIC_PAPERS[1]!.answer);
     const study = core.studies[0]!;
