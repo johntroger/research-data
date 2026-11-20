@@ -132,7 +132,50 @@ Thiết kế và phương pháp của 4 bài mới ghi theo abstract trong Zoter
 
 **Chưa làm (để sau khi bài thử đạt):** lưu các trường mới vào database và hiện lên web; nhập gói lõi vào database (`manual import` hiện chỉ nhận gói đầy đủ); kiểm F/χ² bằng lớp tính lại p.
 
-## 9. Việc cần chủ dự án quyết
+## 9. Kết quả bài thử (tạm, 20/11/2026; chưa đủ để chốt)
+
+Đã chạy 14/30 lượt: lượt A (lõi, Opus) trên cả 9 bài; lượt B (lõi, Sonnet) trên 3 bài; lượt C (đầy đủ, Opus) trên 2 bài. Số liệu lấy từ `manual score` (không cần database) và `usage.json` do người chạy ghi từ báo cáo của tác tử. Chỉ có số liệu, không có câu trích (repo công khai); câu trả lời nằm ở `Research Data Packets/pilot-*/out/`, ngoài repo.
+
+| Bài | Lượt | Study | Trường | ✓ | ⚠ | Ẩn | Tỷ lệ vấn đề | Kiểm định (có giả thuyết) | Sót (máy) | Câu AI khớp | Token thật | Lượt gọi |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- | ---: | :--- | ---: | ---: |
+| Romani 2013 | A lõi, Opus | 1 | 325 | 269 | 38 | 3 | 13,2% | 42 (16) | 0 | 7/7 | 168.525 | 9 |
+| Romani 2013 | B lõi, Sonnet | 1 | 304 | 248 | 43 | 1 | 15,1% | 30 (16) | 0 | 6/6 | 175.321 | 12 |
+| Romani 2013 | C đầy đủ, Opus | 1 | 449 | 384 | 34 | 7 | 9,6% | 49 (10) | 0 | - | 180.590 | 17 |
+| Kumar 2023 | A lõi, Opus | 1 | 188 | 166 | 4 | 4 | 4,6% | 9 (9) | 0 | 6/6 | 154.786 | 10 |
+| Kumar 2023 | B lõi, Sonnet | 1 | 228 | 204 | 4 | 6 | 4,7% | 9 (9) | 0 | 6/6 | 173.281 | 16 |
+| Kumar 2023 | C đầy đủ, Opus | 1 | 215 | 188 | 4 | 4 | 4,1% | 9 (9) | 0 | - | 183.105 | 14 |
+| Simon & Tossan 2018 | A lõi, Opus | 1 | 130 | 104 | 8 | 1 | 8,0% | 8 (2) | 0 | 7/7 | 158.125 | 13 |
+| Soscia 2007 | A lõi, Opus | 1 | 343 | 237 | 50 | 41 | **27,7%** | 60 (26) | **4** | 7/7 | 174.438 | 13 |
+| Sansome 2024 | A lõi, Opus | 1 | 326 | 307 | 4 | 1 | 1,6% | 21 (8) | 0 | 7/7 | 189.269 | 16 |
+| Palmatier 2009 | A lõi, Opus | 3 | 448 | 407 | 16 | 11 | 6,2% | 29 (14) | 0 | 7/7 | 196.630 | 15 |
+| Cambier & Poncin 2020 | A lõi, Opus | 6 | 418 | 378 | 14 | 12 | 6,4% | 39 (21) | **3** | 7/7 | 199.198 | 18 |
+| Siegel 2014 | A lõi, Opus | 4 | 285 | 234 | 34 | 5 | 14,3% | 27 (14) | 0 | 7/7 | 183.043 | 13 |
+| Kietzmann 2011 | A lõi, Opus | 0 | 10 | 2 | 0 | 0 | 0,0% | 0 (0) | 0 | 7/7 | 128.212 | 6 |
+| Kietzmann 2011 | B lõi, Sonnet | 0 | 9 | 2 | 0 | 0 | 0,0% | 0 (0) | 0 | 7/7 | 136.060 | 6 |
+
+**Lượt A trên 9 bài:** tỷ lệ vấn đề trung vị 6,4%, cao nhất 27,7% (Soscia); 8/9 bài dưới 20%. Token trung bình 172.470 mỗi bài.
+
+**Đối chiếu với 6 tiêu chí (mục 7), theo số đo đến nay:**
+
+| # | Tiêu chí | Tình hình |
+| :--- | :--- | :--- |
+| 1 | Tỷ lệ vấn đề ≤ 20% ở mọi bài, trung vị ≤ 10% | **Chưa đạt:** Soscia 27,7%; trung vị 6,4% đạt. Nguyên nhân Soscia: lớp chữ của PDF năm 2007 làm mất dấu trừ (11 trường bị ẩn, lỗi của bản PDF, xảy ra với mọi cách trích); tác tử chọn câu trích không chứa mã giả thuyết hay giá trị p (26 ⚠, 10 ẩn); thang đo không kèm bằng chứng (20 ẩn); bỏ 2 ma trận tương quan |
+| 2 | Không sót giả thuyết có mã; kiểm định không mã sót ≤ 5% (kiểm mù) | **Chưa đạt, chưa kiểm mù:** lớp máy báo Soscia thiếu H1, H2 và 2 ma trận; Cambier thiếu H5, H6, H7 (đã tính 6 study). Kiểm mù chưa chạy |
+| 3 | Kiểm mù 10 giá trị ✓ mỗi bài: 0 sai | **Chưa chạy** |
+| 4 | Bài thực nghiệm: mọi kiểm định có giả thuyết đều có hệ số hoặc thống kê | **Đạt 4/5** bài thực nghiệm ở lượt A (Romani, Palmatier, Cambier, Siegel: 0 kiểm định thiếu); **Soscia trượt**: 7/26 kiểm định có giả thuyết không có hệ số lẫn thống kê |
+| 5 | Token thật giảm ≥ 30% so với đầy đủ, cùng bài | **Chưa đạt:** Kumar −15%, Romani −7% (2 cặp) |
+| 6 | Sonnet làm mặc định khi đạt 1–4 | Chưa đủ dữ liệu (3 bài: ngang Opus về tỷ lệ vấn đề) |
+
+**Điều đã rút ra, ảnh hưởng thiết kế:**
+
+* **Token không giảm vì chi phí nằm ở vòng làm việc của tác tử**, không ở gói việc hay câu trả lời. Bài khái niệm Kietzmann chỉ có câu trả lời khoảng 1.400 token, văn bản bài khoảng 12.000 token, vẫn tốn 128.000–136.000 token qua 6 lượt gọi công cụ (khoảng 21.000 token mỗi lượt gọi: mỗi lần gọi gửi lại toàn bộ ngữ cảnh). Rút gọn gói và câu trả lời giảm đầu ra 39–52% nhưng tổng token chỉ giảm 7–15%. Muốn giảm token thật phải giảm số lượt gọi (ví dụ đọc cả tệp văn bản trong một lần, viết tất cả tệp trả lời trong một lần) hoặc chuyển sang một lời gọi API duy nhất.
+* Lõi chạy nhanh hơn rõ (Romani 3 phút 31 giây so với 6 phút 46 giây) và cho câu trả lời ngắn một nửa, nhưng ở Romani tỷ lệ vấn đề cao hơn bản đầy đủ (13,2% so với 9,6%).
+* **Gửi 12 tác tử cùng lúc làm cạn hạn mức 5 giờ chỉ sau vài phút;** chạy tối đa 3 tác tử một lúc. Cả bài thử vì vậy kéo dài nhiều giờ.
+* Tác tử tự xếp trạng thái giả thuyết khi tác giả không kết luận (Cambier, Study 4: p = .057 thành "ủng hộ một phần"), trái quy tắc "kết luận của tác giả"; cần thêm câu hướng dẫn.
+
+**Còn phải chạy:** lượt B (Sonnet) trên 6 bài (Cambier, Palmatier, Sansome, Siegel, Simon, Soscia); lượt C trên Sansome; kiểm mù độ đầy đủ và giá trị; sau đó chốt hoặc sửa theo từng tiêu chí trượt.
+
+## 10. Việc cần chủ dự án quyết
 
 * ~~Chọn cách lấy đủ bài thử (mục 7)~~: đã chọn ghép bài cũ (19/11/2026).
 * **Điều khoản nhà xuất bản:** gửi toàn văn hàng trăm bài có bản quyền cho công cụ AI có thể vướng điều khoản thuê bao của thư viện (Mục 7, `docs/ux-spec.md`). Rủi ro tăng theo số bài; đây là quyết định của chủ dự án.
