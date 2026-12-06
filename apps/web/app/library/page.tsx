@@ -26,23 +26,24 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       ) : (
         <>
           <LibraryFilters all={all} query={query} filtered={filtered} action="/library" />
-          <p className="muted" data-testid="library-total">
-            {filtered ? t("library.totalFiltered", { shown: papers.length, all: all.length }) : tn("library.total", all.length)}
-          </p>
-          {papers.length > 0 && (
-            <p className="muted" data-testid="library-export">
-              {t("library.export.text", { which: filtered ? t("library.export.filtered") : t("library.export.all") })}{" "}
-              <a href={`/export/refs?format=ris${refsFilter}`} download data-testid="export-ris">
-                {t("library.export.ris")}
-              </a>
-              {" · "}
-              <a href={`/export/refs?format=bibtex${refsFilter}`} download data-testid="export-bibtex">
-                {t("library.export.bibtex")}
-              </a>
+          <div className="library-toolbar">
+            <p className="library-total" data-testid="library-total">
+              {filtered ? t("library.totalFiltered", { shown: papers.length, all: all.length }) : tn("library.total", all.length)}
             </p>
-          )}
+            {papers.length > 0 && (
+              <p className="muted library-export" data-testid="library-export">
+                <span>{t("library.export.text", { which: filtered ? t("library.export.filtered") : t("library.export.all") })}</span>{" "}
+                <a href={`/export/refs?format=ris${refsFilter}`} download className="export-chip" data-testid="export-ris">
+                  {t("library.export.ris")}
+                </a>{" "}
+                <a href={`/export/refs?format=bibtex${refsFilter}`} download className="export-chip" data-testid="export-bibtex">
+                  {t("library.export.bibtex")}
+                </a>
+              </p>
+            )}
+          </div>
           {papers.length === 0 ? (
-            <p className="muted">{t("library.noMatch")}</p>
+            <p className="empty-state muted">{t("library.noMatch")}</p>
           ) : (
             <ul className="paper-list">
               {papers.map((paper) => {
@@ -50,21 +51,26 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
                 const label = paperLabel({ ...paper, pdf_path: null, page_count: paper.pageCount, oa_status: null, license_source: null });
                 const details = [who !== paper.title ? who : null, paper.journal, t("library.pages", { n: paper.pageCount ?? "?" })].filter(Boolean).join(" · ");
                 return (
-                  <li key={paper.id} data-testid={`library-${paper.id}`}>
-                    <Link href={`/papers/${paper.id}`}>{label}</Link>
-                    <div className="muted">{details}</div>
-                    <div className="library-counts" data-testid="library-counts">
-                      <span className="badge badge-auto_verified">✓ {paper.verified}</span> · <span className="badge badge-needs_attention">⚠ {paper.attention}</span> ·{" "}
-                      <span className="badge badge-ai_interpreted">◇ {paper.interpreted}</span>
-                      {paper.hasMatrix && <span className="muted">{t("library.hasMatrix")}</span>}
-                    </div>
-                    <div className="library-actions">
-                      <CopyButton text={apaReference(paper)} label={t("library.copyApa")} testId="copy-apa" track="copy_apa" />
-                      {paper.doi && (
-                        <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noreferrer">
-                          {t("library.doi")}
-                        </a>
-                      )}
+                  <li key={paper.id} className="paper-card" data-testid={`library-${paper.id}`}>
+                    <Link href={`/papers/${paper.id}`} className="paper-card-title">
+                      {label}
+                    </Link>
+                    <div className="muted paper-card-meta">{details}</div>
+                    <div className="paper-card-foot">
+                      <div className="library-counts" data-testid="library-counts">
+                        <span className="badge badge-auto_verified">✓ {paper.verified}</span>
+                        <span className="badge badge-needs_attention">⚠ {paper.attention}</span>
+                        <span className="badge badge-ai_interpreted">◇ {paper.interpreted}</span>
+                        {paper.hasMatrix && <span className="matrix-tag">{t("library.hasMatrix").replace(/^\s*·\s*/, "")}</span>}
+                      </div>
+                      <div className="library-actions">
+                        <CopyButton text={apaReference(paper)} label={t("library.copyApa")} testId="copy-apa" track="copy_apa" />
+                        {paper.doi && (
+                          <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noreferrer" className="doi-link">
+                            {t("library.doi")} ↗
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </li>
                 );

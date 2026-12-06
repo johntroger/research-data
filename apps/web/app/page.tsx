@@ -258,11 +258,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             ))}
           </fieldset>
         </details>
-        <div>
+        <div className="relation-options">
           <input type="hidden" name="equiv" value="0" />
           <label>
             <input type="checkbox" name="equiv" value="1" defaultChecked={query.equiv} /> {t("search.equiv")}
-          </label>{" "}
+          </label>
           <label>
             {t("search.sort")}{" "}
             <select name="sort" defaultValue={query.sort} data-testid="sort">
@@ -272,7 +272,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 </option>
               ))}
             </select>
-          </label>{" "}
+          </label>
           <label>
             <input type="checkbox" name="warn" value="1" defaultChecked={query.includeWarn} /> {t("search.warn")}
           </label>
@@ -408,7 +408,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </section>
 
           {result.rows.length === 0 ? (
-            <section data-testid="empty">
+            <section className="empty-state" data-testid="empty">
               <p>
                 <strong>{t("result.empty.lead")}</strong>
                 {t("result.empty.rest")}
@@ -433,25 +433,22 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </section>
           ) : (
             <section data-testid="results">
-              <p>
-                <a href={`/export?${queryToSearch(query)}`} download data-testid="export-excel">
+              <div className="export-bar">
+                <a href={`/export?${queryToSearch(query)}`} download className="export-chip" data-testid="export-excel">
                   {tn("result.export.excel", result.rows.length)}
                 </a>
-                {" · "}
-                <a href={`/export/word?${queryToSearch(query)}`} download data-testid="export-word">
+                <a href={`/export/word?${queryToSearch(query)}`} download className="export-chip" data-testid="export-word">
                   {t("result.export.word")}
                 </a>
-                {" · "}
-                <a href={`/export/csv?${queryToSearch(query)}`} download data-testid="export-csv">
+                <a href={`/export/csv?${queryToSearch(query)}`} download className="export-chip" data-testid="export-csv">
                   {t("result.export.csv")}
                 </a>
-                {" · "}
-                <PermalinkButton path={`/?${queryToSearch(query)}${release ? `&v=${encodeURIComponent(release.id)}` : ""}`} testId="permalink" />{" "}
-                <span className="muted">
+                <PermalinkButton path={`/?${queryToSearch(query)}${release ? `&v=${encodeURIComponent(release.id)}` : ""}`} testId="permalink" />
+                <span className="muted export-note">
                   {t("result.export.note")}
                   {release ? t("result.export.release", { label: releaseLabel(release, lang) }) : ""}
                 </span>
-              </p>
+              </div>
               {forest && <ForestPlot forest={forest} t={t} />}
               {result.groups.map((g) => (
                 <div key={g.paperId} className="relation-paper" data-testid={`paper-${g.paperId}`}>
