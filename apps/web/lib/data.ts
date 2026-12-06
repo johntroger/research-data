@@ -5,6 +5,7 @@
 import type { Badge } from "@research-data/schema";
 import type { ConceptDetail } from "./concepts";
 import type { DataRelease } from "./release";
+import type { DiscoveryItem, ScaleRow } from "./discovery";
 import type { LibraryItem } from "./library";
 import { buildSheet, type Sheet, type SummaryRow } from "./paper-sheet";
 import { buildMatrix, type MatrixPath, type PathLine, type SampleRow, type TheoryRow } from "./matrix";
@@ -25,6 +26,7 @@ export interface Paper {
   issue?: string | null;
   pages?: string | null;
   paper_type?: string | null;
+  gap_type?: string | null;
   file_hash?: string | null;
   oa_url?: string | null;
   oa_license?: string | null;
@@ -98,7 +100,8 @@ async function fetchRest<T>(pathAndQuery: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-const PAPER_COLUMNS = "id,doi,title,pdf_path,page_count,oa_status,license_source,authors,year,journal,volume,issue,pages,paper_type,file_hash,oa_url,oa_license";
+const PAPER_COLUMNS =
+  "id,doi,title,pdf_path,page_count,oa_status,license_source,authors,year,journal,volume,issue,pages,paper_type,gap_type,file_hash,oa_url,oa_license";
 
 export function listPapers(): Promise<Paper[]> {
   return restAll<Paper>(`papers?select=${PAPER_COLUMNS}&order=created_at.desc,id`);
@@ -137,12 +140,36 @@ export function paperLabel(paper: Paper): string {
 
 /** Papers with the facts the library filters on (step 3b.1), read with the visitor's rights. */
 export async function listLibraryItems(): Promise<LibraryItem[]> {
-  const [papers, studies, samples, matrices, counts] = await Promise.all([
+  return listDiscoveryItems();
+}
+
+/** Full 6-layer academic discovery records for the Scopus/WoS workspace (step 3c.1). */
+export async function listDiscoveryItems(): Promise<DiscoveryItem[]> {
+  const [papers, studies, samples, matrices, counts, theories, measurements, paths, constructs] = await Promise.all([
     listPapers(),
-    restAll<{ paper_id: string; research_design: string | null }>("studies?select=paper_id,research_design&order=id"),
-    restAll<{ paper_id: string; sample_type: string | null; country_iso: string[] }>("samples?select=paper_id,sample_type,country_iso&order=id"),
+    restAll<{
+      paper_id: string;
+      research_design: string | null;
+      time_design: string | null;
+      analysis_method: string[];
+      cmb_statistical: string[];
+      cmb_weak_only: boolean | null;
+    }>("studies?select=paper_id,research_design,time_design,analysis_method,cmb_statistical,cmb_weak_only&order=id"),
+    restAll<{ paper_id: string; n: number | null; sample_type: string | null; country_iso: string[]; market_type: string | null }>(
+      "samples?select=paper_id,n,sample_type,country_iso,market_type&order=id",
+    ),
     restAll<{ paper_id: string }>("correlation_matrices?select=paper_id&order=id"),
     listBadgeCounts(),
+    restAll<{ paper_id: string; theory_name_original: string; application_role: string }>(
+      "paper_theories?select=paper_id,theory_name_original,application_role&order=id",
+    ),
+    restAll<{ paper_id: string; construct_label_original: string; canonical_construct_id: string | null }>(
+      "measurements?select=paper_id,construct_label_original,canonical_construct_id&order=id",
+    ),
+    restAll<{ paper_id: string; status: string; iv_construct_id: string | null; dv_construct_id: string | null }>(
+      "path_results?select=paper_id,status,iv_construct_id,dv_construct_id&order=id",
+    ),
+    restAll<{ id: string; canonical_name: string; domain: string }>("constructs?select=id,canonical_name,domain&order=id"),
   ]);
   const by = <T extends { paper_id: string }>(rows: T[]) => {
     const m = new Map<string, T[]>();
@@ -152,17 +179,116 @@ export async function listLibraryItems(): Promise<LibraryItem[]> {
   const uniq = (xs: (string | null | undefined)[]) => [...new Set(xs.filter((x): x is string => !!x))];
   const studiesBy = by(studies);
   const samplesBy = by(samples);
+  const theoriesBy = by(theories);
+  const measBy = by(measurements);
+  const pathsBy = by(paths);
   const matrixIds = new Set(matrices.map((m) => m.paper_id));
+  const constructById = new Map(constructs.map((c) => [c.id, c]));
+
   return papers.map((p) => {
     const c = counts.get(p.id);
+    const pStudies = studiesBy.get(p.id) ?? [];
+    const pSamples = samplesBy.get(p.id) ?? [];
+    const pTheories = theoriesBy.get(p.id) ?? [];
+    const pMeas = measBy.get(p.id) ?? [];
+    const pPaths = pathsBy.get(p.id) ?? [];
+    const ns = pSamples.map((s) => s.n).filter((n): n is number => typeof n === "number" && n > 0);
+    const hasStrictCmb = pStudies.some((s) => (s.cmb_statistical ?? []).length > 0 && !s.cmb_weak_only);
+    const hasAnyCmb = pStudies.some((s) => (s.cmb_statistical ?? []).length > 0);
+    const constructIds = uniq([
+      ...pMeas.map((m) => m.canonical_construct_id),
+      ...pPaths.flatMap((r) => [r.iv_construct_id, r.dv_construct_id]),
+    ]);
     return {
-      id: p.id, title: p.title, authors: p.authors ?? [], year: p.year, journal: p.journal, doi: p.doi,
-      volume: p.volume ?? null, issue: p.issue ?? null, pages: p.pages ?? null, pageCount: p.page_count, paperType: p.paper_type ?? null,
-      designs: uniq((studiesBy.get(p.id) ?? []).map((s) => s.research_design)),
-      sampleTypes: uniq((samplesBy.get(p.id) ?? []).map((s) => s.sample_type)),
-      countries: uniq((samplesBy.get(p.id) ?? []).flatMap((s) => s.country_iso)),
+      id: p.id,
+      title: p.title,
+      authors: p.authors ?? [],
+      year: p.year,
+      journal: p.journal,
+      doi: p.doi,
+      volume: p.volume ?? null,
+      issue: p.issue ?? null,
+      pages: p.pages ?? null,
+      pageCount: p.page_count,
+      paperType: p.paper_type ?? null,
+      designs: uniq(pStudies.map((s) => s.research_design)),
+      sampleTypes: uniq(pSamples.map((s) => s.sample_type)),
+      countries: uniq(pSamples.flatMap((s) => s.country_iso)),
       hasMatrix: matrixIds.has(p.id),
-      verified: c?.verified ?? 0, attention: c?.attention ?? 0, interpreted: c?.interpreted ?? 0,
+      verified: c?.verified ?? 0,
+      attention: c?.attention ?? 0,
+      interpreted: c?.interpreted ?? 0,
+      theories: pTheories.map((t) => ({ name: t.theory_name_original, role: t.application_role })),
+      analysisMethods: uniq(pStudies.flatMap((s) => s.analysis_method ?? [])),
+      timeDesigns: uniq(pStudies.map((s) => s.time_design)),
+      cmbStatus: hasStrictCmb ? "strict" : hasAnyCmb ? "harman_only" : "none",
+      minN: ns.length ? Math.min(...ns) : null,
+      maxN: ns.length ? Math.max(...ns) : null,
+      marketTypes: uniq(pSamples.map((s) => s.market_type)),
+      gapType: p.gap_type ?? null,
+      domains: uniq(constructIds.map((cid) => constructById.get(cid)?.domain)),
+      constructs: uniq([
+        ...pMeas.map((m) => m.construct_label_original),
+        ...constructIds.map((cid) => constructById.get(cid)?.canonical_name),
+      ]),
+      outcomes: uniq(pPaths.map((r) => r.status)),
+    };
+  });
+}
+
+/** Measurement scales across the corpus for the Scale Finder view (step 3c.1 / 3c.3). */
+export async function listScaleRows(): Promise<ScaleRow[]> {
+  const [rows, constructs] = await Promise.all([
+    restAll<{
+      id: string;
+      paper_id: string;
+      study_id: string;
+      natural_key: string;
+      construct_label_original: string;
+      canonical_construct_id: string | null;
+      definition: string | null;
+      scale_source: string | null;
+      adapted: boolean | null;
+      n_items: number | null;
+      scale_type: string | null;
+      construct_order: string | null;
+      alpha: number | null;
+      cr: number | null;
+      ave: number | null;
+      htmt_max: number | null;
+      badge: string;
+      reliability_evidence: { printed_page: string | null; pdf_page_index: number } | null;
+      definition_evidence: { printed_page: string | null; pdf_page_index: number } | null;
+    }>(
+      "measurements?select=id,paper_id,study_id,natural_key,construct_label_original,canonical_construct_id,definition,scale_source,adapted,n_items,scale_type,construct_order,alpha,cr,ave,htmt_max,badge,reliability_evidence:evidence!measurements_reliability_evidence_id_fkey(printed_page,pdf_page_index),definition_evidence:evidence!measurements_definition_evidence_id_fkey(printed_page,pdf_page_index)&order=paper_id,natural_key",
+    ),
+    restAll<{ id: string; canonical_name: string; domain: string }>("constructs?select=id,canonical_name,domain&order=id"),
+  ]);
+  const byId = new Map(constructs.map((c) => [c.id, c]));
+  return rows.map((r) => {
+    const c = r.canonical_construct_id ? byId.get(r.canonical_construct_id) : undefined;
+    const ev = r.reliability_evidence ?? r.definition_evidence;
+    return {
+      id: r.id,
+      paperId: r.paper_id,
+      studyId: r.study_id,
+      naturalKey: r.natural_key,
+      constructOriginal: r.construct_label_original,
+      canonicalName: c?.canonical_name ?? null,
+      domain: c?.domain ?? null,
+      definition: r.definition,
+      scaleSource: r.scale_source,
+      adapted: r.adapted,
+      nItems: r.n_items,
+      scaleType: r.scale_type,
+      order: r.construct_order,
+      alpha: r.alpha,
+      cr: r.cr,
+      ave: r.ave,
+      htmtMax: r.htmt_max,
+      badge: r.badge,
+      printedPage: ev?.printed_page ?? null,
+      pdfPageIndex: ev?.pdf_page_index ?? null,
     };
   });
 }

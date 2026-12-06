@@ -2,6 +2,12 @@
 
 > Tách từ `PROJECT_PLAN.md` (Mục 0) ở bước 0.9. Phiên bản mới nhất ở trên cùng.
 
+### Version 3.9.118 (so với 3.9.117)
+
+| # | Thay đổi | Lý do |
+| :--- | :--- | :--- |
+| 1 | Thêm **Giai đoạn 3c** trong `PROJECT_PLAN.md` (4 bước `3c.1`–`3c.4`): hợp nhất Trang chủ (`/`) và Thư viện thành **Không gian Tra cứu Scopus/WoS duy nhất** chuyên sâu Social Media & SMM (cột lọc sâu 6 tầng bên trái + 4 góc nhìn *Bài báo · Kiểm định · Thang đo · Ma trận*, mặc định `Bài báo`, tự chuyển `Kiểm định` khi tìm `Biến A ↔ Biến B`; giữ `/library` và `/matrix` tương thích) | Chủ dự án duyệt 06/12/2026 sau nghiên cứu UX Scopus/WoS/metaBUS: khai thác >60% dữ liệu sâu đã có sẵn trong Supabase (lý thuyết, kỹ thuật phân tích, CMB, thang đo α/CR/AVE, gap) |
+
 ### Version 3.9.117 (so với 3.9.116)
 
 | # | Thay đổi | Lý do |
