@@ -9,6 +9,7 @@ node_modules/
 # Data (PDFs and raw extraction output stay local / in Zotero)
 raw_papers/
 extracted_data/
+Claude outputs/
 
 # OS / editor
 .DS_Store
