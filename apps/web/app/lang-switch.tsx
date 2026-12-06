@@ -13,19 +13,18 @@ function Links({ lang }: { lang: Lang }) {
     return `${path}?${next.toString()}`;
   };
   return (
-    <span className="lang-switch" data-testid="lang-switch">
-      {LANGS.map((l, i) => (
-        <span key={l}>
-          {i > 0 ? " | " : ""}
-          {l === lang ? (
-            <strong aria-current="true">{l.toUpperCase()}</strong>
-          ) : (
-            <a href={hrefFor(l)} hrefLang={l} data-testid={`lang-${l}`}>
-              {l.toUpperCase()}
-            </a>
-          )}
-        </span>
-      ))}
+    <span className="lang-switch" data-testid="lang-switch" role="group" aria-label="Language">
+      {LANGS.map((l) =>
+        l === lang ? (
+          <strong key={l} className="lang-pill lang-active" aria-current="true">
+            {l.toUpperCase()}
+          </strong>
+        ) : (
+          <a key={l} href={hrefFor(l)} hrefLang={l} className="lang-pill" data-testid={`lang-${l}`}>
+            {l.toUpperCase()}
+          </a>
+        ),
+      )}
     </span>
   );
 }
