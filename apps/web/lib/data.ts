@@ -8,7 +8,7 @@ import type { DataRelease } from "./release";
 import { canonicalizeTheory, theoryFamilyOf } from "./theory-taxonomy";
 import type { DiscoveryItem, ScaleRow } from "./discovery";
 import type { LibraryItem } from "./library";
-import { buildSheet, type Sheet, type SummaryRow } from "./paper-sheet";
+import { buildSheet, type MatrixInput, type MeasureInput, type Sheet, type StudyDetailInput, type SummaryRow } from "./paper-sheet";
 import { buildMatrix, type MatrixPath, type PathLine, type SampleRow, type TheoryRow } from "./matrix";
 import type { Concept, PaperInfo, PathRow } from "./relations";
 
@@ -28,6 +28,10 @@ export interface Paper {
   pages?: string | null;
   paper_type?: string | null;
   gap_type?: string | null;
+  journal_quartile?: string | null;
+  abs_rating?: string | null;
+  abdc_rating?: string | null;
+  retraction_status?: string | null;
   file_hash?: string | null;
   oa_url?: string | null;
   oa_license?: string | null;
@@ -102,7 +106,7 @@ async function fetchRest<T>(pathAndQuery: string): Promise<T> {
 }
 
 const PAPER_COLUMNS =
-  "id,doi,title,pdf_path,page_count,oa_status,license_source,authors,year,journal,volume,issue,pages,paper_type,gap_type,file_hash,oa_url,oa_license";
+  "id,doi,title,pdf_path,page_count,oa_status,license_source,authors,year,journal,volume,issue,pages,paper_type,gap_type,journal_quartile,abs_rating,abdc_rating,retraction_status,file_hash,oa_url,oa_license";
 
 export function listPapers(): Promise<Paper[]> {
   return restAll<Paper>(`papers?select=${PAPER_COLUMNS}&order=created_at.desc,id`);
@@ -370,14 +374,160 @@ export async function listMatrixData(): Promise<{ theories: TheoryRow[]; samples
 /** The summary sheet of one paper (what it contributes, each study, each hypothesis, limits), from the tests and samples the visitor may see. */
 export async function getPaperSheet(paperId: string, fields: ExtractedField[], moderatorWord: string): Promise<Sheet | null> {
   if (!/^[0-9a-f-]{36}$/i.test(paperId)) return null;
-  const [theories, samples, paths, summaries, papers] = await Promise.all([
+  const [theories, samples, studyDetailsRaw, measurementsRaw, matricesRaw, paths, summaries, papers] = await Promise.all([
     restAll<TheoryRow>(`paper_theories?select=paper_id,theory_name_original,application_role&paper_id=eq.${paperId}&order=id`),
-    restAll<SampleRow>(`samples?select=paper_id,study_id,n,country_iso,sample_type,studies(study_label,position,research_design)&paper_id=eq.${paperId}&order=id`),
+    restAll<
+      SampleRow & {
+        market_type?: string | null;
+        data_collection_period?: string | null;
+        unit_of_analysis?: string | null;
+      }
+    >(
+      `samples?select=paper_id,study_id,n,country_iso,sample_type,market_type,data_collection_period,unit_of_analysis,studies(study_label,position,research_design)&paper_id=eq.${paperId}&order=id`,
+    ),
+    restAll<{
+      id: string;
+      natural_key: string;
+      time_design: string | null;
+      analysis_method: string[];
+      software: string | null;
+      cmb_procedural: string[];
+      cmb_statistical: string[];
+      cmb_weak_only: boolean | null;
+      endogeneity_method: string[];
+      experimental_design: string | null;
+      manipulation_check: string | null;
+      attention_check: boolean | null;
+      preregistered: boolean | null;
+      open_data: boolean | null;
+      method_evidence: { pdf_page_index: number; printed_page: string | null } | null;
+    }>(
+      `studies?select=id,natural_key,time_design,analysis_method,software,cmb_procedural,cmb_statistical,cmb_weak_only,endogeneity_method,experimental_design,manipulation_check,attention_check,preregistered,open_data,method_evidence:evidence!studies_method_evidence_id_fkey(pdf_page_index,printed_page)&paper_id=eq.${paperId}&order=position,id`,
+    ),
+    restAll<{
+      id: string;
+      study_id: string;
+      natural_key: string;
+      construct_label_original: string;
+      definition: string | null;
+      scale_source: string | null;
+      adapted: boolean | null;
+      n_items: number | null;
+      items: string[];
+      scale_type: string | null;
+      construct_order: string | null;
+      alpha: number | null;
+      cr: number | null;
+      ave: number | null;
+      htmt_max: number | null;
+      badge: string;
+      constructs: { canonical_name: string } | null;
+      reliability_evidence: { printed_page: string | null; pdf_page_index: number } | null;
+      definition_evidence: { printed_page: string | null; pdf_page_index: number } | null;
+    }>(
+      `measurements?select=id,study_id,natural_key,construct_label_original,definition,scale_source,adapted,n_items,items,scale_type,construct_order,alpha,cr,ave,htmt_max,badge,constructs(canonical_name),reliability_evidence:evidence!measurements_reliability_evidence_id_fkey(printed_page,pdf_page_index),definition_evidence:evidence!measurements_definition_evidence_id_fkey(printed_page,pdf_page_index)&paper_id=eq.${paperId}&order=natural_key,id`,
+    ),
+    restAll<{
+      id: string;
+      study_id: string;
+      natural_key: string;
+      source_table: string;
+      n: number | null;
+      diagonal_type: string;
+      correlation_type: string;
+      variables: { name: string }[];
+      evidence: { printed_page: string | null; pdf_page_index: number } | null;
+    }>(
+      `correlation_matrices?select=id,study_id,natural_key,source_table,n,diagonal_type,correlation_type,variables,evidence(printed_page,pdf_page_index)&paper_id=eq.${paperId}&order=natural_key,id`,
+    ),
     restAll<MatrixPath>(`path_results?select=${PATH_COLUMNS},r2_dv&paper_id=eq.${paperId}&order=natural_key`),
     rest<SummaryRow[]>(`paper_summaries?select=research_question,question_quote,question_page_index,question_match,findings&paper_id=eq.${paperId}`),
     rest<{ abstract: string | null; abstract_source: string | null }[]>(`papers?select=abstract,abstract_source&id=eq.${paperId}`),
   ]);
-  return buildSheet(paths, samples, theories, fields, moderatorWord, { summary: summaries[0] ?? null, abstract: papers[0]?.abstract ? { text: papers[0].abstract, source: papers[0].abstract_source ?? "Crossref" } : null });
+
+  const sampleByStudy = new Map(samples.map((s) => [s.study_id, s]));
+  const studyDetails: StudyDetailInput[] = studyDetailsRaw.map((st) => {
+    const smp = sampleByStudy.get(st.id);
+    return {
+      study_id: st.id,
+      natural_key: st.natural_key,
+      time_design: st.time_design,
+      analysis_method: st.analysis_method ?? [],
+      software: st.software,
+      cmb_procedural: st.cmb_procedural ?? [],
+      cmb_statistical: st.cmb_statistical ?? [],
+      cmb_weak_only: st.cmb_weak_only,
+      endogeneity_method: st.endogeneity_method ?? [],
+      experimental_design: st.experimental_design,
+      manipulation_check: st.manipulation_check,
+      attention_check: st.attention_check,
+      preregistered: st.preregistered,
+      open_data: st.open_data,
+      market_type: smp?.market_type ?? null,
+      data_collection_period: smp?.data_collection_period ?? null,
+      unit_of_analysis: smp?.unit_of_analysis ?? null,
+      evidence_page: st.method_evidence?.pdf_page_index ?? null,
+      printed_page: st.method_evidence?.printed_page ?? null,
+    };
+  });
+
+  const measures: MeasureInput[] = measurementsRaw.map((m) => {
+    const ev = m.reliability_evidence ?? m.definition_evidence;
+    return {
+      id: m.id,
+      study_id: m.study_id,
+      natural_key: m.natural_key,
+      construct_label_original: m.construct_label_original,
+      canonical_name: m.constructs?.canonical_name ?? null,
+      definition: m.definition,
+      scale_source: m.scale_source,
+      adapted: m.adapted,
+      n_items: m.n_items,
+      items: m.items ?? [],
+      scale_type: m.scale_type,
+      construct_order: m.construct_order,
+      alpha: m.alpha,
+      cr: m.cr,
+      ave: m.ave,
+      htmt_max: m.htmt_max,
+      badge: m.badge,
+      printed_page: ev?.printed_page ?? null,
+      pdf_page_index: ev?.pdf_page_index ?? null,
+    };
+  });
+
+  let matrices: MatrixInput[] = [];
+  if (matricesRaw.length > 0) {
+    const idsFilter = `(${matricesRaw.map((m) => m.id).join(",")})`;
+    const [cells, descriptives] = await Promise.all([
+      rest<{ matrix_id: string; i: number; j: number; r: number }[]>(`matrix_cells?select=matrix_id,i,j,r&matrix_id=in.${idsFilter}&order=i,j`),
+      rest<{ matrix_id: string; variable_index: number; mean: number | null; sd: number | null; alpha: number | null; cr: number | null; ave: number | null }[]>(
+        `matrix_descriptives?select=matrix_id,variable_index,mean,sd,alpha,cr,ave&matrix_id=in.${idsFilter}&order=variable_index`,
+      ),
+    ]);
+    matrices = matricesRaw.map((mx) => ({
+      id: mx.id,
+      study_id: mx.study_id,
+      natural_key: mx.natural_key,
+      source_table: mx.source_table,
+      n: mx.n,
+      diagonal_type: mx.diagonal_type,
+      correlation_type: mx.correlation_type,
+      variables: mx.variables ?? [],
+      descriptives: descriptives.filter((d) => d.matrix_id === mx.id),
+      cells: cells.filter((c) => c.matrix_id === mx.id),
+      printed_page: mx.evidence?.printed_page ?? null,
+      pdf_page_index: mx.evidence?.pdf_page_index ?? null,
+    }));
+  }
+
+  return buildSheet(paths, samples, theories, fields, moderatorWord, {
+    summary: summaries[0] ?? null,
+    abstract: papers[0]?.abstract ? { text: papers[0].abstract, source: papers[0].abstract_source ?? "Crossref" } : null,
+    studyDetails,
+    measures,
+    matrices,
+  });
 }
 
 /** The tests of one paper, by study, for the matrix row that was opened (step 4.1: the page no longer carries every test of every paper). */
