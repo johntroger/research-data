@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import { AnalyzePanel } from "@/app/analyze-panel";
 import { CorpusBlock } from "@/app/corpus-block";
 import { DiscoverySidebar, buildDiscoveryUrl, type FacetBuckets, type RelationUrlState } from "@/app/discovery-sidebar";
 import { ForestPlot } from "@/app/forest-plot";
 import { CopyButton } from "@/app/library/copy-button";
+import { MarkedBar, MarkedToggle } from "@/app/marked-list";
 import { PaperLines } from "@/app/matrix/paper-lines";
 import { PermalinkButton } from "@/app/permalink-button";
 import { apaReference } from "@/lib/apa";
@@ -190,6 +192,7 @@ function ActiveFilterChips({
   const pushChip = (key: string, text: string, next: DiscoveryQuery, excluded = false) =>
     chips.push({ key, label: text, href: buildDiscoveryUrl(basePath, next, rel), excluded });
 
+  if (query.ids.length > 0) pushChip("ids", `${lang === "vi" ? "Giỏ chọn" : "Marked"} (${query.ids.length})`, { ...query, ids: [] });
   if (query.q) pushChip("q", `“${query.q}”`, { ...query, q: "" });
   for (const v of query.domains) pushChip(`dom:${v}`, label(t, "domain", v), { ...query, domains: query.domains.filter((x) => x !== v) });
   for (const v of query.exDomains) pushChip(`exdom:${v}`, `${t("discovery.excludedPrefix")}: ${label(t, "domain", v)}`, { ...query, exDomains: query.exDomains.filter((x) => x !== v) }, true);
@@ -382,6 +385,9 @@ export async function DiscoveryWorkspace({
             </Link>
           </div>
 
+          <MarkedBar basePath={basePath} />
+          <AnalyzePanel papers={papers} query={query} rel={relState} basePath={basePath} t={t} lang={lang} />
+
           {query.view === "papers" && (
             <section data-testid="papers-view">
               <div className="library-toolbar">
@@ -458,6 +464,7 @@ export async function DiscoveryWorkspace({
                             {paper.hasMatrix && <span className="matrix-tag">{t("library.hasMatrix").replace(/^\s*·\s*/, "")}</span>}
                           </div>
                           <div className="library-actions">
+                            <MarkedToggle paperId={paper.id} />
                             <CopyButton text={apaReference(paper)} label={t("library.copyApa")} testId="copy-apa" track="copy_apa" />
                             {paper.doi && (
                               <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noreferrer" className="doi-link">

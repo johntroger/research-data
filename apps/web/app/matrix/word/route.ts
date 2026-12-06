@@ -2,11 +2,11 @@
  * Word file (APA 7 tables) of the summary matrix for the filters in the URL (step 3b.3): the same papers as /matrix.
  * GET /matrix/word?q=…&design=…
  */
-import { getLatestRelease, listLibraryItems, listMatrixData, paperLabel } from "@/lib/data";
+import { getLatestRelease, listDiscoveryItems, listMatrixData, paperLabel } from "@/lib/data";
+import { filterDiscovery, parseDiscoveryQuery } from "@/lib/discovery";
 import { makeT } from "@/lib/i18n";
 import { getLang } from "@/lib/i18n-server";
 import { provenanceNote } from "@/lib/release";
-import { filterLibrary, parseLibraryQuery } from "@/lib/library";
 import { buildMatrix } from "@/lib/matrix";
 import { paperLabel as citation } from "@/lib/relations";
 import { apaDocument, matrixWordSpec } from "@/lib/word-export";
@@ -21,10 +21,10 @@ export async function GET(request: Request) {
     const values = url.searchParams.getAll(key);
     params[key] = values.length === 1 ? values[0]! : values;
   }
-  const query = parseLibraryQuery(params);
+  const query = parseDiscoveryQuery(params);
   const lang = await getLang();
-  const [all, data, release] = await Promise.all([listLibraryItems(), listMatrixData(), getLatestRelease()]);
-  const papers = filterLibrary(all, query);
+  const [all, data, release] = await Promise.all([listDiscoveryItems(), listMatrixData(), getLatestRelease()]);
+  const papers = filterDiscovery(all, query);
   const rows = buildMatrix(papers.map((p) => p.id), data.theories, data.samples, data.paths, makeT(lang)("role.mod"));
   const now = new Date();
   const filters = [...url.searchParams.entries()].map(([k, v]) => `${k}=${v}`).join(", ");

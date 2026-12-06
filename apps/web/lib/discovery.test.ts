@@ -136,9 +136,10 @@ describe("filterDiscovery (6-layer deep filtering)", () => {
     expect(ids({ max_n: "200" })).toEqual(["b"]);
   });
 
-  it("filters by gap type and hypothesis outcome", () => {
+  it("filters by gap type, hypothesis outcome, and marked ids", () => {
     expect(ids({ gap: "theoretical" })).toEqual(["b"]);
     expect(ids({ outcome: "not_supported" })).toEqual(["a"]);
+    expect(ids({ ids: "a,c" })).toEqual(["a", "c"]);
   });
 });
 

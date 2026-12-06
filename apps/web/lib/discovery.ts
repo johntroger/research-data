@@ -52,6 +52,7 @@ export interface ScaleRow {
 
 export interface DiscoveryQuery {
   view: DiscoveryView;
+  ids: string[];
   q: string;
   years: string[];
   exYears: string[];
@@ -121,6 +122,7 @@ export function parseDiscoveryQuery(params: Record<string, string | string[] | u
   const cmb = one("cmb");
   return {
     view,
+    ids: list(params.ids),
     q: one("q").trim(),
     years: list(params.year),
     exYears: list(params.ex_year),
@@ -153,6 +155,7 @@ export function parseDiscoveryQuery(params: Record<string, string | string[] | u
 export function discoveryQueryString(q: DiscoveryQuery, omitView?: boolean): string {
   const p = new URLSearchParams();
   if (!omitView && q.view !== "papers") p.set("view", q.view);
+  if (q.ids.length) p.set("ids", q.ids.join(","));
   if (q.q) p.set("q", q.q);
   if (q.years.length) p.set("year", q.years.join(","));
   if (q.exYears.length) p.set("ex_year", q.exYears.join(","));
@@ -248,6 +251,7 @@ const EXCLUDE_KEY: Partial<Record<DiscoveryFacetName, keyof DiscoveryQuery>> = {
 };
 
 function passesDiscovery(item: DiscoveryItem, q: DiscoveryQuery, skip?: DiscoveryFacetName): boolean {
+  if (q.ids.length > 0 && !q.ids.includes(item.id)) return false;
   if (!matchesText(item, q.q)) return false;
 
   for (const facet of DISCOVERY_FACETS) {
@@ -316,7 +320,8 @@ export function discoveryFacetOptions(items: DiscoveryItem[], q: DiscoveryQuery,
 
 export function hasActiveDiscoveryFilters(q: DiscoveryQuery): boolean {
   return Boolean(
-    q.q ||
+    q.ids.length > 0 ||
+      q.q ||
       q.theoryRole ||
       q.cmb ||
       q.minN !== null ||
