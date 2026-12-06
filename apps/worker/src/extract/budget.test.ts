@@ -69,7 +69,7 @@ describe("guardedGenerator", () => {
     const { generate } = answerKeyGenerator(paper);
     const ledger = new MemoryLedger();
     const budget = new Budget(ledger, { limitUsd: 10 });
-    const result = await extractFull(pdf, { model: MODEL, generate: guardedGenerator(generate, { budget, fileHash: "hash-1", now: AT }) });
+    const result = await extractFull(pdf, { model: MODEL, generate: guardedGenerator(generate, { budget, fileHash: "hash-1", now: AT }), now: () => AT().getTime() });
     expect(result.studies).toEqual(paper.answer.studies);
     expect(ledger.entries.map((e) => e.pass)).toEqual(result.calls.map((c) => c.pass));
     expect(ledger.entries.every((e) => e.fileHash === "hash-1" && e.model === MODEL)).toBe(true);

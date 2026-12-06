@@ -89,7 +89,8 @@ export async function extractFull(pdf: Uint8Array, options: ExtractFullOptions):
       prompt,
       jsonSchema: toGeminiJsonSchema(schema),
     });
-    const record: CallRecord = { pass, studyLabel, usage, costUsd: callCostUsd(options.model, usage), rawText: text, durationMs: now() - started };
+    const finished = now();
+    const record: CallRecord = { pass, studyLabel, usage, costUsd: callCostUsd(options.model, usage, new Date(finished)), rawText: text, durationMs: finished - started };
     calls.push(record);
 
     const parsed = parseAnswer(pass, text);
