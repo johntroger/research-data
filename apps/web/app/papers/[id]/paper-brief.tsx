@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useT } from "@/app/i18n-provider";
 import type { ExtractedField } from "@/lib/data";
 import type { Sheet, SheetHypothesis, SheetMeasure } from "@/lib/paper-sheet";
@@ -112,6 +112,7 @@ export function PaperBrief({
         : null,
   );
   const [showAllPaths, setShowAllPaths] = useState(false);
+  const [hypView, setHypView] = useState<"cards" | "table">("cards");
   const [onlyAttention, setOnlyAttention] = useState(false);
   const [showMentioned, setShowMentioned] = useState(false);
   const [expandedMeasures, setExpandedMeasures] = useState<Set<string>>(() => new Set());
@@ -193,6 +194,37 @@ export function PaperBrief({
       <button type="button" className="brief-page-chip" onClick={() => inspect(label, naturalKey, page)}>
         {page ? t("c.brief.pageChip", { p: page }) : t("c.why.openPdf", { page: 1 })}
       </button>
+    );
+  };
+
+  const renderHypCard = (r: SheetHypothesis) => {
+    if (onlyAttention && r.verified) return null;
+    const statusText = (strings.statusLabels[r.status] ?? r.status).replace(/^[✓✗◐○]\s*/, "");
+    const evLabel = [r.table, r.printedPage ? t("c.brief.pageChip", { p: r.printedPage }) : null].filter(Boolean).join(" · ") || t("c.brief.pageChip", { p: r.pdfPage ?? "?" });
+    const tone = !r.verified ? "hyp-card-warn" : r.status === "supported" ? "hyp-card-ok" : r.status === "not_supported" ? "hyp-card-fail" : "hyp-card-mixed";
+    return (
+      <article key={r.id} data-testid={`hyp-${r.id}`} className={`bento-card hyp-card ${tone}${isRowActive(r.naturalKey) ? " brief-row-active" : ""}`}>
+        <div className="hyp-card-head">
+          <div className="hyp-card-code">
+            <strong>{r.code ?? "—"}</strong>
+            {r.effectType && r.effectType !== "direct" && <span className="brief-subbadge">{r.effectType}</span>}
+          </div>
+          <div className="hyp-card-status">
+            <span className={`status status-${r.status}`}>{statusText}</span>
+            {!r.verified && <span className="badge badge-needs_attention brief-warn-mini">⚠</span>}
+          </div>
+        </div>
+        <div className="hyp-card-rel">
+          {r.relation}
+          {r.repeats > 0 && <span className="muted"> (+{r.repeats})</span>}
+        </div>
+        <div className="hyp-card-foot">
+          <span className="brief-stat-cell">{r.statistic || "—"}</span>
+          <button type="button" className="brief-ev-btn" onClick={() => inspect(`${r.code ?? ""} ${r.relation}`.trim(), r.naturalKey, r.pdfPage)}>
+            {evLabel}
+          </button>
+        </div>
+      </article>
     );
   };
 
@@ -299,51 +331,55 @@ export function PaperBrief({
             </button>
           </div>
 
-          {/* 1. Executive Takeaway */}
+          {/* 1. Executive Takeaway (Bento Cards) */}
           <div id="brief-summary" className="brief-card">
             <div className="brief-card-head">
               <h2>{strings.sheetTitle}</h2>
               <span className="muted brief-ai-badge">{t("c.brief.aiNote")}</span>
             </div>
 
-            {(sheet.question || sheet.conclusions.length > 0) && (
-              <div className="sheet-block" data-testid="sheet-question">
+            {(sheet.question || statementDetails.theoretical.length > 0 || strings.gapText) && (
+              <div className="bento-two-col">
                 {sheet.question && (
-                  <div className="brief-rq">
-                    <h3>{strings.questionH}</h3>
-                    <p>
-                      <strong>{sheet.question.text}</strong> {renderPageChip(strings.questionH, undefined, sheet.question.page)}
-                    </p>
-                  </div>
+                  <article className="bento-card" data-testid="sheet-question">
+                    <div className="bento-eyebrow">{strings.questionH}</div>
+                    <div className="bento-body-strong">{sheet.question.text}</div>
+                    <div className="bento-foot">{renderPageChip(strings.questionH, undefined, sheet.question.page)}</div>
+                  </article>
                 )}
-                {sheet.conclusions.length > 0 && (
-                  <div className="brief-conclusions">
-                    <h3>{strings.conclusionsH}</h3>
-                    <ul>
-                      {sheet.conclusions.map((c, i) => (
-                        <li key={i}>
-                          {c.text} {renderPageChip(strings.conclusionsH, undefined, c.page)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+
+                {(statementDetails.theoretical.length > 0 || strings.gapText) && (
+                  <article className="bento-card" data-testid="sheet-what">
+                    <div className="bento-eyebrow">{strings.whatH}</div>
+                    {strings.gapText && <div className="brief-gap-pill">{strings.gapText}</div>}
+                    {statementDetails.theoretical.length > 0 && (
+                      <ul className="bento-list">
+                        {statementDetails.theoretical.map((item) => (
+                          <li key={item.naturalKey}>
+                            {item.text} {renderPageChip(strings.whatH, item.naturalKey, item.pdfPage)}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
                 )}
               </div>
             )}
 
-            {(statementDetails.theoretical.length > 0 || strings.gapText) && (
-              <div className="sheet-block" data-testid="sheet-what">
-                <h3>{strings.whatH}</h3>
-                {strings.gapText && <p className="brief-gap-pill">{strings.gapText}</p>}
-                {statementDetails.theoretical.length > 0 && (
-                  <ul>
-                    {statementDetails.theoretical.map((item) => (
-                      <li key={item.naturalKey}>
-                        {item.text} {renderPageChip(strings.whatH, item.naturalKey, item.pdfPage)}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+            {sheet.conclusions.length > 0 && (
+              <div className="sheet-block" data-testid="sheet-conclusions">
+                <h3>{strings.conclusionsH}</h3>
+                <div className="bento-two-col">
+                  {sheet.conclusions.map((c, i) => (
+                    <article key={i} className="bento-card bento-card-compact">
+                      <div className="bento-num-head">
+                        <span className="bento-num">{String(i + 1).padStart(2, "0")}</span>
+                        {renderPageChip(strings.conclusionsH, undefined, c.page)}
+                      </div>
+                      <p className="bento-body">{c.text}</p>
+                    </article>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -441,20 +477,39 @@ export function PaperBrief({
             <div className="sheet-block" data-testid="sheet-hypotheses">
               <div className="brief-card-head">
                 <h3>{strings.hypH}</h3>
-                {sheet.otherPathsByStudy.length > 0 && (
+                <div className="brief-head-controls">
+                  {sheet.otherPathsByStudy.length > 0 && (
+                    <div className="brief-seg">
+                      <button type="button" aria-pressed={!showAllPaths} onClick={() => setShowAllPaths(false)}>
+                        {t("c.brief.filter.main", { n: sheet.hypothesisCount })}
+                      </button>
+                      <button type="button" aria-pressed={showAllPaths} onClick={() => setShowAllPaths(true)}>
+                        {t("c.brief.filter.all", { n: totalPathsCount })}
+                      </button>
+                    </div>
+                  )}
                   <div className="brief-seg">
-                    <button type="button" aria-pressed={!showAllPaths} onClick={() => setShowAllPaths(false)}>
-                      {t("c.brief.filter.main", { n: sheet.hypothesisCount })}
+                    <button type="button" aria-pressed={hypView === "cards"} onClick={() => setHypView("cards")}>
+                      {t("c.brief.view.cards")}
                     </button>
-                    <button type="button" aria-pressed={showAllPaths} onClick={() => setShowAllPaths(true)}>
-                      {t("c.brief.filter.all", { n: totalPathsCount })}
+                    <button type="button" aria-pressed={hypView === "table"} onClick={() => setHypView("table")}>
+                      {t("c.brief.view.table")}
                     </button>
                   </div>
-                )}
+                </div>
               </div>
 
               {displayedGroups.length === 0 ? (
                 <p className="muted">{strings.hypEmpty}</p>
+              ) : hypView === "cards" ? (
+                <div className="hyp-groups">
+                  {displayedGroups.map((study, idx) => (
+                    <div key={`${study.studyId}-${idx}`} className="hyp-study-group">
+                      {displayedGroups.length > 1 && <div className="hyp-study-title">{study.label}</div>}
+                      <div className="bento-two-col">{study.rows.map(renderHypCard)}</div>
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <div className="matrix-scroll">
                   <table className="sheet-table">
@@ -554,84 +609,80 @@ export function PaperBrief({
             </div>
           )}
 
-          {/* 4. Scales & Reliability */}
+          {/* 4. Scales & Reliability (Card Grid) */}
           {sheet.measures.length > 0 && (
             <div id="brief-measures" className="brief-card" data-testid="sheet-measures">
               <h3>{t("c.brief.measures.h")}</h3>
-              <div className="matrix-scroll">
-                <table className="sheet-table">
-                  <thead>
-                    <tr>
-                      <th>{t("c.brief.measures.col.construct")}</th>
-                      <th>{t("c.brief.measures.col.source")}</th>
-                      <th>{t("c.brief.measures.col.items")}</th>
-                      <th>{t("c.brief.measures.col.metrics")}</th>
-                      <th>{strings.colEvidence}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sheet.measures.map((m: SheetMeasure) => {
-                      const isExpanded = expandedMeasures.has(m.id);
-                      const hasDetails = Boolean(m.definition) || m.items.length > 0;
-                      const lowAlpha = m.alpha !== null && m.alpha < 0.7;
-                      const lowAve = m.ave !== null && m.ave < 0.5;
-                      return (
-                        <Fragment key={m.id}>
-                          <tr className={isRowActive(m.naturalKey) ? "brief-row-active" : undefined}>
-                            <th scope="row">
-                              <div>{m.constructOriginal}</div>
-                              {m.canonicalName && m.canonicalName.toLowerCase() !== m.constructOriginal.toLowerCase() && (
-                                <div className="muted brief-subtext">{m.canonicalName}</div>
-                              )}
-                              {sheet.studies.length > 1 && <div className="muted brief-subtext">{m.studyLabel}</div>}
-                            </th>
-                            <td>
-                              {m.scaleSource ?? "—"}
-                              {m.adapted && <span className="brief-subbadge">{t("c.brief.measures.adapted")}</span>}
-                            </td>
-                            <td>
-                              {m.nItems != null ? m.nItems : m.items.length > 0 ? m.items.length : "—"}
-                              {hasDetails && (
-                                <div>
-                                  <button type="button" className="brief-more-btn" onClick={() => toggleMeasure(m.id)}>
-                                    {isExpanded ? t("c.brief.measures.hideItems") : t("c.brief.measures.viewItems", { n: m.items.length || 1 })}
-                                  </button>
-                                </div>
-                              )}
-                            </td>
-                            <td className="brief-stat-cell">
-                              <span className={lowAlpha ? "brief-warn-text" : undefined}>α {fmtMetric(m.alpha)}</span>
-                              {" · "}
-                              <span>CR {fmtMetric(m.cr)}</span>
-                              {" · "}
-                              <span className={lowAve ? "brief-warn-text" : undefined}>AVE {fmtMetric(m.ave)}</span>
-                              {m.htmtMax != null && <div className="muted brief-subtext">HTMT ≤ {fmtMetric(m.htmtMax)}</div>}
-                            </td>
-                            <td>{renderPageChip(m.constructOriginal, m.naturalKey, m.pdfPage)}</td>
-                          </tr>
-                          {isExpanded && hasDetails && (
-                            <tr key={`${m.id}-items`} className="measure-items-row">
-                              <td colSpan={5}>
-                                {m.definition && (
-                                  <p className="measure-def">
-                                    <strong>{t("c.brief.measures.definition")}</strong> {m.definition}
-                                  </p>
-                                )}
-                                {m.items.length > 0 && (
-                                  <ol className="measure-items-list">
-                                    {m.items.map((item, idx) => (
-                                      <li key={idx}>{item}</li>
-                                    ))}
-                                  </ol>
-                                )}
-                              </td>
-                            </tr>
+              <div className="bento-two-col">
+                {sheet.measures.map((m: SheetMeasure) => {
+                  const isExpanded = expandedMeasures.has(m.id);
+                  const hasDetails = Boolean(m.definition) || m.items.length > 0;
+                  const lowAlpha = m.alpha !== null && m.alpha < 0.7;
+                  const lowAve = m.ave !== null && m.ave < 0.5;
+                  const itemCount = m.nItems != null ? m.nItems : m.items.length > 0 ? m.items.length : null;
+                  return (
+                    <article key={m.id} className={`bento-card measure-card${isRowActive(m.naturalKey) ? " brief-row-active" : ""}`}>
+                      <div className="measure-card-eyebrow">
+                        <span>{m.scaleSource ?? "—"}</span>
+                        {itemCount != null && <span> · {itemCount} items</span>}
+                        {m.adapted && <span className="brief-subbadge">{t("c.brief.measures.adapted")}</span>}
+                      </div>
+                      <div className="measure-card-title">
+                        <strong>{m.constructOriginal}</strong>
+                        {m.canonicalName && m.canonicalName.toLowerCase() !== m.constructOriginal.toLowerCase() && (
+                          <div className="muted brief-subtext">{m.canonicalName}</div>
+                        )}
+                        {sheet.studies.length > 1 && <div className="muted brief-subtext">{m.studyLabel}</div>}
+                      </div>
+                      <div className="measure-metrics-strip">
+                        <div className={`measure-metric${lowAlpha ? " brief-warn-text" : ""}`}>
+                          <span>α</span>
+                          <strong>{fmtMetric(m.alpha)}</strong>
+                        </div>
+                        <div className="measure-metric">
+                          <span>CR</span>
+                          <strong>{fmtMetric(m.cr)}</strong>
+                        </div>
+                        <div className={`measure-metric${lowAve ? " brief-warn-text" : ""}`}>
+                          <span>AVE</span>
+                          <strong>{fmtMetric(m.ave)}</strong>
+                        </div>
+                        {m.htmtMax != null && (
+                          <div className="measure-metric">
+                            <span>HTMT</span>
+                            <strong>≤ {fmtMetric(m.htmtMax)}</strong>
+                          </div>
+                        )}
+                      </div>
+                      <div className="measure-card-foot">
+                        {hasDetails ? (
+                          <button type="button" className="brief-more-btn" onClick={() => toggleMeasure(m.id)}>
+                            {isExpanded ? t("c.brief.measures.hideItems") : t("c.brief.measures.viewItems", { n: m.items.length || 1 })}
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                        {renderPageChip(m.constructOriginal, m.naturalKey, m.pdfPage)}
+                      </div>
+                      {isExpanded && hasDetails && (
+                        <div className="measure-items-drawer">
+                          {m.definition && (
+                            <p className="measure-def">
+                              <strong>{t("c.brief.measures.definition")}</strong> {m.definition}
+                            </p>
                           )}
-                        </Fragment>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                          {m.items.length > 0 && (
+                            <ol className="measure-items-list">
+                              {m.items.map((item, idx) => (
+                                <li key={idx}>{item}</li>
+                              ))}
+                            </ol>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             </div>
           )}

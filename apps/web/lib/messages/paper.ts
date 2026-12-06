@@ -106,6 +106,8 @@ export const paper = defineMessages({
   "c.brief.role.dv": { vi: "Biến phụ thuộc (DV)", en: "Dependent (DV)" },
   "c.brief.filter.main": { vi: "Giả thuyết chính ({n})", en: "Main hypotheses ({n})" },
   "c.brief.filter.all": { vi: "Tất cả đường ({n})", en: "All paths ({n})" },
+  "c.brief.view.cards": { vi: "Dạng thẻ", en: "Cards" },
+  "c.brief.view.table": { vi: "Dạng bảng", en: "Table" },
   "c.brief.filter.attention": { vi: "Chỉ xem mục ⚠ cần lưu ý", en: "Only ⚠ check-carefully" },
   "c.brief.method.analysis": { vi: "Phân tích", en: "Analysis" },
   "c.brief.method.time": { vi: "Thời gian", en: "Time design" },
