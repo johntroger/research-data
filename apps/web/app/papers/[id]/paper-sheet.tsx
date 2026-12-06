@@ -86,14 +86,13 @@ export function PaperSheet({ sheet, paperId, t, tn, lang, canView = false }: { s
       {sheet.theories.length > 0 && (
         <div className="sheet-block" data-testid="sheet-theories">
           <h3>{t("sheet.theories.h")}</h3>
-          <p>
-            {sheet.theories.slice(0, 6).map((th, i) => (
-              <span key={th.name}>
-                {i > 0 ? "; " : ""}
-                {th.name} <span className="muted">({tk(t, `theoryRole.${th.role}`)})</span>
-              </span>
+          <div className="paper-pivot-row">
+            {sheet.theories.slice(0, 6).map((th) => (
+              <Link key={th.name} href={`/?theory=${encodeURIComponent(th.name)}`} className="anatomy-pill anatomy-theory">
+                {th.name} ({tk(t, `theoryRole.${th.role}`)})
+              </Link>
             ))}
-          </p>
+          </div>
         </div>
       )}
 
@@ -115,10 +114,19 @@ export function PaperSheet({ sheet, paperId, t, tn, lang, canView = false }: { s
                 {sheet.studies.map((s) => (
                   <tr key={s.studyId}>
                     <th scope="row">{s.label}</th>
-                    <td>{s.design ? label(t, "design", s.design) : "—"}</td>
+                    <td>{s.design ? <Link href={`/?design=${encodeURIComponent(s.design)}`}>{label(t, "design", s.design)}</Link> : "—"}</td>
                     <td>{s.n != null ? numbers.format(s.n) : "—"}</td>
-                    <td>{s.sampleType ? label(t, "sample", s.sampleType) : "—"}</td>
-                    <td>{s.countries.length ? s.countries.map((c) => countryLabel(c, lang)).join(", ") : "—"}</td>
+                    <td>{s.sampleType ? <Link href={`/?sample=${encodeURIComponent(s.sampleType)}`}>{label(t, "sample", s.sampleType)}</Link> : "—"}</td>
+                    <td>
+                      {s.countries.length
+                        ? s.countries.map((c, idx) => (
+                            <span key={c}>
+                              {idx > 0 ? ", " : ""}
+                              <Link href={`/?country=${encodeURIComponent(c)}`}>{countryLabel(c, lang)}</Link>
+                            </span>
+                          ))
+                        : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>

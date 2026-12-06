@@ -35,8 +35,8 @@ export default async function PaperPage({
   return (
     <>
       <div className="paper-back">
-        <Link href="/library" className="back-link">
-          ← {t("nav.library")}
+        <Link href="/" className="back-link">
+          ← {t("nav.discover")}
         </Link>
       </div>
       <header className="paper-head" data-testid="paper-head">
@@ -57,15 +57,24 @@ export default async function PaperPage({
             </>
           )}
         </p>
-        <p className="paper-facts" data-testid="paper-facts">
-          {[
-            facts.type ? label(t, "ptype", facts.type) : null,
-            facts.designs.length ? t("paper.facts.designs", { list: facts.designs.map((d) => label(t, "design", d)).join(", ") }) : null,
-            facts.tests ? tn("paper.facts.tests", facts.tests) : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
+        <div className="paper-pivot-row" data-testid="paper-facts">
+          {facts.type && (
+            <Link href={`/?type=${encodeURIComponent(facts.type)}`} className="anatomy-pill">
+              {label(t, "ptype", facts.type)}
+            </Link>
+          )}
+          {facts.designs.map((d) => (
+            <Link key={d} href={`/?design=${encodeURIComponent(d)}`} className="anatomy-pill">
+              {label(t, "design", d)}
+            </Link>
+          ))}
+          {facts.tests > 0 && <span className="anatomy-pill anatomy-n">{tn("paper.facts.tests", facts.tests)}</span>}
+          {paper.gap_type && (
+            <Link href={`/?gap=${encodeURIComponent(paper.gap_type)}`} className="anatomy-pill anatomy-gap">
+              {tk(t, `gap.${paper.gap_type}`)}
+            </Link>
+          )}
+        </div>
         <p className="muted paper-refs" data-testid="paper-refs">
           <span>{t("paper.refs")}</span>{" "}
           <a href={`/export/refs?format=ris&paper=${paper.id}`} download className="export-chip">

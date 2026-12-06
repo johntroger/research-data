@@ -2367,3 +2367,65 @@ a.anatomy-pill:hover {
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Scale Finder & Pivot Tags (step 3c.3) */
+.scale-domain {
+  margin-left: 8px;
+}
+
+.scale-def {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.scale-def summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.scale-def p {
+  margin: 4px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--border-strong);
+  line-height: 1.5;
+}
+
+.scale-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.scale-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.scale-metric-chip {
+  display: inline-flex;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.scale-paper-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.paper-pivot-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}

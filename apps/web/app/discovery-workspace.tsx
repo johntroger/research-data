@@ -669,52 +669,91 @@ export async function DiscoveryWorkspace({
 
           {query.view === "scales" && (
             <section data-testid="scales-view">
-              <p className="library-total">{t("discovery.scales.preview", { n: scopedScales.length, papers: papers.length })}</p>
-              <div className="matrix-scroll">
-                <table className="about-table">
-                  <thead>
-                    <tr>
-                      <th>{t("discovery.scales.col.construct")}</th>
-                      <th>{t("discovery.scales.col.source")}</th>
-                      <th>{t("discovery.scales.col.reliability")}</th>
-                      <th>{t("discovery.scales.col.paper")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {scopedScales.slice(0, 120).map((sc) => {
-                      const p = paperById.get(sc.paperId);
-                      const pTitle = p ? paperLabel({ title: p.title, authors: p.authors, year: p.year, journal: p.journal, citekey: null, apa_citation: null }) : sc.paperId;
-                      const relStats = [
-                        sc.alpha !== null ? `α=${sc.alpha}` : null,
-                        sc.cr !== null ? `CR=${sc.cr}` : null,
-                        sc.ave !== null ? `AVE=${sc.ave}` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ");
-                      return (
-                        <tr key={sc.id}>
-                          <td>
-                            <strong>{sc.constructOriginal}</strong>
-                            {sc.canonicalName && sc.canonicalName !== sc.constructOriginal && <div className="muted">{sc.canonicalName}</div>}
-                          </td>
-                          <td>
-                            <div>{sc.scaleSource ?? <span className="muted">—</span>}</div>
-                            <div className="muted">
-                              {sc.nItems ? `${sc.nItems} items` : ""}
-                              {sc.scaleType ? ` · ${sc.scaleType}` : ""}
-                            </div>
-                          </td>
-                          <td className="stats-mono">{relStats || <span className="muted">—</span>}</td>
-                          <td>
-                            <Link href={`/papers/${sc.paperId}?focus=${encodeURIComponent(sc.naturalKey)}`}>{pTitle}</Link>
-                            {sc.pdfPageIndex !== null && <div className="muted">tr. {sc.printedPage ?? sc.pdfPageIndex + 1}</div>}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="library-toolbar">
+                <p className="library-total">{t("discovery.scales.preview", { n: scopedScales.length, papers: papers.length })}</p>
               </div>
+              {scopedScales.length === 0 ? (
+                <p className="empty-state muted">{t("library.noMatch")}</p>
+              ) : (
+                <div className="matrix-scroll">
+                  <table className="about-table scales-table">
+                    <thead>
+                      <tr>
+                        <th>{t("discovery.scales.col.construct")}</th>
+                        <th>{t("discovery.scales.col.source")}</th>
+                        <th>{t("discovery.scales.col.reliability")}</th>
+                        <th>{t("discovery.scales.col.paper")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {scopedScales.slice(0, 150).map((sc) => {
+                        const p = paperById.get(sc.paperId);
+                        const pTitle = p ? paperLabel({ title: p.title, authors: p.authors, year: p.year, journal: p.journal, citekey: null, apa_citation: null }) : sc.paperId;
+                        const relMetrics = [
+                          sc.alpha !== null ? `α = ${sc.alpha}` : null,
+                          sc.cr !== null ? `CR = ${sc.cr}` : null,
+                          sc.ave !== null ? `AVE = ${sc.ave}` : null,
+                          sc.htmtMax !== null ? `HTMT = ${sc.htmtMax}` : null,
+                        ].filter((x): x is string => Boolean(x));
+                        return (
+                          <tr key={sc.id}>
+                            <td>
+                              <div>
+                                <strong>{sc.constructOriginal}</strong>
+                                {sc.domain && <span className="anatomy-pill scale-domain">{label(t, "domain", sc.domain)}</span>}
+                              </div>
+                              {sc.canonicalName && sc.canonicalName !== sc.constructOriginal && (
+                                <div className="muted">
+                                  <Link href={buildDiscoveryUrl(basePath, { ...query, view: "scales", q: sc.canonicalName }, relState)}>{sc.canonicalName}</Link>
+                                </div>
+                              )}
+                              {sc.definition && (
+                                <details className="scale-def">
+                                  <summary>{lang === "vi" ? "Định nghĩa gốc" : "Definition"}</summary>
+                                  <p>{sc.definition}</p>
+                                </details>
+                              )}
+                            </td>
+                            <td>
+                              <div>{sc.scaleSource ?? <span className="muted">—</span>}</div>
+                              <div className="scale-meta-pills">
+                                {sc.nItems !== null && <span className="anatomy-pill anatomy-n">{sc.nItems} items</span>}
+                                {sc.scaleType && <span className="anatomy-pill">{sc.scaleType}</span>}
+                                {sc.adapted !== null && <span className="anatomy-pill">{sc.adapted ? "Adapted" : "Adopted"}</span>}
+                                {sc.order === "higher" && <span className="anatomy-pill">Higher-order</span>}
+                              </div>
+                            </td>
+                            <td className="stats-mono">
+                              {relMetrics.length > 0 ? (
+                                <div className="scale-metrics">
+                                  {relMetrics.map((m) => (
+                                    <span key={m} className="scale-metric-chip">
+                                      {m}
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="muted">—</span>
+                              )}
+                            </td>
+                            <td>
+                              <Link href={`/papers/${sc.paperId}?focus=${encodeURIComponent(sc.naturalKey)}`}>{pTitle}</Link>
+                              <div className="scale-paper-foot">
+                                {sc.pdfPageIndex !== null && (
+                                  <Link href={`/papers/${sc.paperId}?focus=${encodeURIComponent(sc.naturalKey)}`} className="muted">
+                                    tr. {sc.printedPage ?? sc.pdfPageIndex + 1}
+                                  </Link>
+                                )}
+                                <span className={`badge badge-${sc.badge}`}>{label(t, "badge", sc.badge)}</span>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </section>
           )}
 
