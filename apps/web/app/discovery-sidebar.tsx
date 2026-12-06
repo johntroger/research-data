@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useT } from "@/app/i18n-provider";
 import {
   buildDiscoveryUrl,
   hasActiveDiscoveryFilters,
@@ -11,9 +10,50 @@ import {
   type DiscoveryQuery,
   type RelationUrlState,
 } from "@/lib/discovery";
-import { countryLabel, label } from "@/lib/labels";
 
-export type FacetBuckets = Record<DiscoveryFacetName, DiscoveryFacetOption[]>;
+export interface LabeledFacetOption extends DiscoveryFacetOption {
+  label: string;
+}
+
+export type FacetBuckets = Record<DiscoveryFacetName, LabeledFacetOption[]>;
+
+export interface SidebarStrings {
+  title: string;
+  clear: string;
+  excludeTitle: string;
+  undoExclude: string;
+  layerDomains: string;
+  layerTheories: string;
+  theoryRole: string;
+  theoryRoleAll: string;
+  theoryRoles: { value: string; label: string }[];
+  layerMethods: string;
+  analysis: string;
+  design: string;
+  time: string;
+  cmb: string;
+  cmbAll: string;
+  cmbStrict: string;
+  cmbAny: string;
+  layerSample: string;
+  sampleSize: string;
+  minN: string;
+  maxN: string;
+  applyN: string;
+  samples: string;
+  countries: string;
+  layerFindings: string;
+  outcomes: string;
+  gaps: string;
+  layerMeta: string;
+  years: string;
+  types: string;
+  trustLabel: string;
+  trustAll: string;
+  trustHigh: string;
+  trustMid: string;
+  matrix: string;
+}
 
 const EXCLUDE_PARAM: Partial<Record<DiscoveryFacetName, keyof DiscoveryQuery>> = {
   years: "exYears",
@@ -32,19 +72,20 @@ function FacetChecklist({
   query,
   rel,
   basePath,
-  formatValue,
+  excludeTitle,
+  undoExclude,
   limit = 7,
 }: {
   facet: DiscoveryFacetName;
-  options: DiscoveryFacetOption[];
+  options: LabeledFacetOption[];
   query: DiscoveryQuery;
   rel: RelationUrlState;
   basePath: string;
-  formatValue: (v: string) => string;
+  excludeTitle: string;
+  undoExclude: string;
   limit?: number;
 }) {
   const router = useRouter();
-  const { t } = useT();
   const [expanded, setExpanded] = useState(false);
   const exKey = EXCLUDE_PARAM[facet];
 
@@ -72,9 +113,7 @@ function FacetChecklist({
     router.push(buildDiscoveryUrl(basePath, next, rel));
   };
 
-  const visible = expanded
-    ? options
-    : options.filter((o, idx) => idx < limit || o.selected || o.excluded);
+  const visible = expanded ? options : options.filter((o, idx) => idx < limit || o.selected || o.excluded);
   const hiddenCount = options.length - visible.length;
 
   return (
@@ -83,15 +122,15 @@ function FacetChecklist({
         <div key={o.value} className={`facet-row${o.excluded ? " facet-excluded" : ""}${o.count === 0 && !o.selected && !o.excluded ? " muted" : ""}`}>
           <label className="facet-check">
             <input type="checkbox" checked={o.selected} onChange={() => toggleInclude(o.value)} />
-            <span className="facet-label">{formatValue(o.value)}</span>
+            <span className="facet-label">{o.label}</span>
             <span className="facet-count">{o.count}</span>
           </label>
           {exKey && (
             <button
               type="button"
               className={`facet-ex-btn${o.excluded ? " active" : ""}`}
-              title={o.excluded ? t("discovery.sidebar.undoExclude") : t("discovery.sidebar.excludeTitle")}
-              aria-label={`${o.excluded ? t("discovery.sidebar.undoExclude") : t("discovery.sidebar.excludeTitle")}: ${formatValue(o.value)}`}
+              title={o.excluded ? undoExclude : excludeTitle}
+              aria-label={`${o.excluded ? undoExclude : excludeTitle}: ${o.label}`}
               onClick={() => toggleExclude(o.value)}
             >
               {o.excluded ? "✕" : "−"}
@@ -112,27 +151,20 @@ export function DiscoverySidebar({
   query,
   rel,
   facets,
+  strings,
   basePath = "/",
 }: {
   query: DiscoveryQuery;
   rel: RelationUrlState;
   facets: FacetBuckets;
+  strings: SidebarStrings;
   basePath?: string;
 }) {
   const router = useRouter();
-  const { lang, t } = useT();
   const [minN, setMinN] = useState(query.minN ? String(query.minN) : "");
   const [maxN, setMaxN] = useState(query.maxN ? String(query.maxN) : "");
 
-  const formatOpt = (group: Parameters<typeof label>[1] | "country" | "raw", v: string): string => {
-    if (v === "unknown") return t("filters.unknown");
-    if (group === "country") return `${countryLabel(v, lang)} (${v})`;
-    if (group === "raw") return v;
-    return label(t, group, v);
-  };
-
   const pushQuery = (next: DiscoveryQuery) => router.push(buildDiscoveryUrl(basePath, next, rel));
-
   const active = hasActiveDiscoveryFilters(query);
 
   const applySampleRange = (e: React.FormEvent) => {
@@ -147,125 +179,156 @@ export function DiscoverySidebar({
   };
 
   return (
-    <aside className="discovery-sidebar" aria-label={t("discovery.sidebar.title")} data-testid="discovery-sidebar">
+    <aside className="discovery-sidebar" aria-label={strings.title} data-testid="discovery-sidebar">
       <div className="sidebar-head">
-        <h2>{t("discovery.sidebar.title")}</h2>
+        <h2>{strings.title}</h2>
         {active && (
           <button
             type="button"
             className="sidebar-clear"
-            onClick={() => pushQuery({ ...query, q: "", years: [], exYears: [], types: [], exTypes: [], domains: [], exDomains: [], theories: [], exTheories: [], theoryRole: "", designs: [], exDesigns: [], methods: [], exMethods: [], timeDesigns: [], cmb: "", samples: [], exSamples: [], countries: [], exCountries: [], minN: null, maxN: null, gaps: [], outcomes: [], trust: "", matrix: false })}
+            onClick={() =>
+              pushQuery({
+                ...query,
+                ids: [],
+                q: "",
+                years: [],
+                exYears: [],
+                types: [],
+                exTypes: [],
+                domains: [],
+                exDomains: [],
+                theories: [],
+                exTheories: [],
+                theoryRole: "",
+                designs: [],
+                exDesigns: [],
+                methods: [],
+                exMethods: [],
+                timeDesigns: [],
+                cmb: "",
+                samples: [],
+                exSamples: [],
+                countries: [],
+                exCountries: [],
+                minN: null,
+                maxN: null,
+                gaps: [],
+                outcomes: [],
+                trust: "",
+                matrix: false,
+              })
+            }
           >
-            {t("discovery.sidebar.clear")}
+            {strings.clear}
           </button>
         )}
       </div>
 
       {/* Layer 1: SMM Topics / Domains */}
       <details className="facet-group" open>
-        <summary>{t("discovery.layer.domains")}</summary>
-        <FacetChecklist facet="domains" options={facets.domains} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("domain", v)} />
+        <summary>{strings.layerDomains}</summary>
+        <FacetChecklist facet="domains" options={facets.domains} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
       </details>
 
       {/* Layer 2: Theories & Application Role */}
-      <details className="facet-group" open={query.theories.length > 0 || query.exTheories.length > 0 || Boolean(query.theoryRole) || true}>
-        <summary>{t("discovery.layer.theories")}</summary>
+      <details className="facet-group" open>
+        <summary>{strings.layerTheories}</summary>
         <label className="facet-select-label">
-          <span>{t("discovery.layer.theoryRole")}</span>
+          <span>{strings.theoryRole}</span>
           <select value={query.theoryRole} onChange={(e) => pushQuery({ ...query, theoryRole: e.target.value })}>
-            <option value="">{t("discovery.layer.theoryRoleAll")}</option>
-            {(["hypothesis_derivation", "tested", "extended", "framing", "mentioned"] as const).map((r) => (
-              <option key={r} value={r}>
-                {t(`theoryRole.${r}`)}
+            <option value="">{strings.theoryRoleAll}</option>
+            {strings.theoryRoles.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
               </option>
             ))}
           </select>
         </label>
-        <FacetChecklist facet="theories" options={facets.theories} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("raw", v)} limit={8} />
+        <FacetChecklist facet="theories" options={facets.theories} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} limit={8} />
       </details>
 
       {/* Layer 3: Methods & Bias Control */}
       <details className="facet-group" open>
-        <summary>{t("discovery.layer.methods")}</summary>
+        <summary>{strings.layerMethods}</summary>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("discovery.layer.analysis")}</div>
-          <FacetChecklist facet="methods" options={facets.methods} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("method", v)} />
+          <div className="facet-subhead">{strings.analysis}</div>
+          <FacetChecklist facet="methods" options={facets.methods} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
         </div>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("discovery.layer.design")}</div>
-          <FacetChecklist facet="designs" options={facets.designs} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("design", v)} />
+          <div className="facet-subhead">{strings.design}</div>
+          <FacetChecklist facet="designs" options={facets.designs} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
         </div>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("discovery.layer.time")}</div>
-          <FacetChecklist facet="timeDesigns" options={facets.timeDesigns} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("time", v)} />
+          <div className="facet-subhead">{strings.time}</div>
+          <FacetChecklist facet="timeDesigns" options={facets.timeDesigns} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
         </div>
         <label className="facet-select-label">
-          <span>{t("discovery.layer.cmb")}</span>
+          <span>{strings.cmb}</span>
           <select value={query.cmb} onChange={(e) => pushQuery({ ...query, cmb: e.target.value as DiscoveryQuery["cmb"] })}>
-            <option value="">{t("discovery.layer.cmbAll")}</option>
-            <option value="strict">{t("discovery.layer.cmbStrict")}</option>
-            <option value="any">{t("discovery.layer.cmbAny")}</option>
+            <option value="">{strings.cmbAll}</option>
+            <option value="strict">{strings.cmbStrict}</option>
+            <option value="any">{strings.cmbAny}</option>
           </select>
         </label>
       </details>
 
       {/* Layer 4: Sample & Context */}
       <details className="facet-group" open={query.samples.length > 0 || query.exSamples.length > 0 || query.countries.length > 0 || query.exCountries.length > 0 || query.minN !== null || query.maxN !== null}>
-        <summary>{t("discovery.layer.sample")}</summary>
+        <summary>{strings.layerSample}</summary>
         <form onSubmit={applySampleRange} className="facet-range-form">
-          <div className="facet-subhead">{t("discovery.layer.sampleSize")}</div>
+          <div className="facet-subhead">{strings.sampleSize}</div>
           <div className="facet-range-inputs">
-            <input type="number" min={1} placeholder={t("discovery.layer.minN")} value={minN} onChange={(e) => setMinN(e.target.value)} aria-label={t("discovery.layer.minN")} />
+            <input type="number" min={1} placeholder={strings.minN} value={minN} onChange={(e) => setMinN(e.target.value)} aria-label={strings.minN} />
             <span>–</span>
-            <input type="number" min={1} placeholder={t("discovery.layer.maxN")} value={maxN} onChange={(e) => setMaxN(e.target.value)} aria-label={t("discovery.layer.maxN")} />
-            <button type="submit">{t("discovery.layer.applyN")}</button>
+            <input type="number" min={1} placeholder={strings.maxN} value={maxN} onChange={(e) => setMaxN(e.target.value)} aria-label={strings.maxN} />
+            <button type="submit">{strings.applyN}</button>
           </div>
         </form>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("filters.samples")}</div>
-          <FacetChecklist facet="samples" options={facets.samples} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("sample", v)} />
+          <div className="facet-subhead">{strings.samples}</div>
+          <FacetChecklist facet="samples" options={facets.samples} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
         </div>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("filters.countries")}</div>
-          <FacetChecklist facet="countries" options={facets.countries} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("country", v)} limit={6} />
+          <div className="facet-subhead">{strings.countries}</div>
+          <FacetChecklist facet="countries" options={facets.countries} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} limit={6} />
         </div>
       </details>
 
       {/* Layer 5: Hypotheses & Gaps */}
       <details className="facet-group" open={query.outcomes.length > 0 || query.gaps.length > 0}>
-        <summary>{t("discovery.layer.findings")}</summary>
+        <summary>{strings.layerFindings}</summary>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("discovery.layer.outcomes")}</div>
-          <FacetChecklist facet="outcomes" options={facets.outcomes} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("status", v)} />
+          <div className="facet-subhead">{strings.outcomes}</div>
+          <FacetChecklist facet="outcomes" options={facets.outcomes} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
         </div>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("discovery.layer.gaps")}</div>
-          <FacetChecklist facet="gaps" options={facets.gaps} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("gap", v)} />
+          <div className="facet-subhead">{strings.gaps}</div>
+          <FacetChecklist facet="gaps" options={facets.gaps} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
         </div>
       </details>
 
       {/* Layer 6: Year, Paper Type & Trust */}
       <details className="facet-group" open={query.years.length > 0 || query.exYears.length > 0 || query.types.length > 0 || query.exTypes.length > 0 || Boolean(query.trust) || query.matrix}>
-        <summary>{t("discovery.layer.meta")}</summary>
+        <summary>{strings.layerMeta}</summary>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("filters.years")}</div>
-          <FacetChecklist facet="years" options={facets.years} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("raw", v)} />
+          <div className="facet-subhead">{strings.years}</div>
+          <FacetChecklist facet="years" options={facets.years} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
         </div>
         <div className="facet-subgroup">
-          <div className="facet-subhead">{t("filters.types")}</div>
-          <FacetChecklist facet="types" options={facets.types} query={query} rel={rel} basePath={basePath} formatValue={(v) => formatOpt("ptype", v)} />
+          <div className="facet-subhead">{strings.types}</div>
+          <FacetChecklist facet="types" options={facets.types} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} />
         </div>
         <label className="facet-select-label">
-          <span>{t("filters.trust.label")}</span>
+          <span>{strings.trustLabel}</span>
           <select value={query.trust} onChange={(e) => pushQuery({ ...query, trust: e.target.value as DiscoveryQuery["trust"] })}>
-            <option value="">{t("filters.trust.all")}</option>
-            <option value="high">{t("filters.trust.high")}</option>
-            <option value="mid">{t("filters.trust.mid")}</option>
+            <option value="">{strings.trustAll}</option>
+            <option value="high">{strings.trustHigh}</option>
+            <option value="mid">{strings.trustMid}</option>
           </select>
         </label>
         <label className="facet-matrix-check">
           <input type="checkbox" checked={query.matrix} onChange={(e) => pushQuery({ ...query, matrix: e.target.checked })} />
-          <span>{t("filters.matrix")}</span>
+          <span>{strings.matrix}</span>
         </label>
       </details>
     </aside>

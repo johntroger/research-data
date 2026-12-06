@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { AnalyzePanel } from "@/app/analyze-panel";
 import { CorpusBlock } from "@/app/corpus-block";
-import { DiscoverySidebar, type FacetBuckets } from "@/app/discovery-sidebar";
+import { DiscoverySidebar, type FacetBuckets, type SidebarStrings } from "@/app/discovery-sidebar";
 import { ForestPlot } from "@/app/forest-plot";
 import { CopyButton } from "@/app/library/copy-button";
 import { MarkedBar, MarkedToggle } from "@/app/marked-list";
@@ -22,12 +22,12 @@ import {
 } from "@/lib/data";
 import {
   buildDiscoveryUrl,
-  DISCOVERY_FACETS,
   discoveryFacetOptions,
   discoveryQueryString,
   filterDiscovery,
   hasActiveDiscoveryFilters,
   parseDiscoveryQuery,
+  type DiscoveryFacetName,
   type DiscoveryItem,
   type DiscoveryQuery,
   type DiscoveryView,
@@ -275,9 +275,90 @@ export async function DiscoveryWorkspace({
   const paperIds = new Set(papers.map((p) => p.id));
   const paperById = new Map<string, DiscoveryItem>(allItems.map((p) => [p.id, p]));
 
-  const facets = Object.fromEntries(
-    DISCOVERY_FACETS.map((f) => [f, discoveryFacetOptions(allItems, query, f)]),
-  ) as FacetBuckets;
+  const formatFacetValue = (facet: DiscoveryFacetName, v: string): string => {
+    if (v === "unknown") return t("filters.unknown");
+    switch (facet) {
+      case "domains":
+        return label(t, "domain", v);
+      case "methods":
+        return label(t, "method", v);
+      case "designs":
+        return label(t, "design", v);
+      case "timeDesigns":
+        return label(t, "time", v);
+      case "samples":
+        return label(t, "sample", v);
+      case "countries":
+        return `${countryLabel(v, lang)} (${v})`;
+      case "outcomes":
+        return label(t, "status", v);
+      case "gaps":
+        return label(t, "gap", v);
+      case "types":
+        return label(t, "ptype", v);
+      case "theories":
+      case "years":
+        return v;
+    }
+  };
+
+  const facetList = (facet: DiscoveryFacetName) =>
+    discoveryFacetOptions(allItems, query, facet).map((o) => ({ ...o, label: formatFacetValue(facet, o.value) }));
+
+  const facets: FacetBuckets = {
+    domains: facetList("domains"),
+    theories: facetList("theories"),
+    designs: facetList("designs"),
+    methods: facetList("methods"),
+    timeDesigns: facetList("timeDesigns"),
+    samples: facetList("samples"),
+    countries: facetList("countries"),
+    years: facetList("years"),
+    types: facetList("types"),
+    gaps: facetList("gaps"),
+    outcomes: facetList("outcomes"),
+  };
+
+  const sidebarStrings: SidebarStrings = {
+    title: t("discovery.sidebar.title"),
+    clear: t("discovery.sidebar.clear"),
+    excludeTitle: t("discovery.sidebar.excludeTitle"),
+    undoExclude: t("discovery.sidebar.undoExclude"),
+    layerDomains: t("discovery.layer.domains"),
+    layerTheories: t("discovery.layer.theories"),
+    theoryRole: t("discovery.layer.theoryRole"),
+    theoryRoleAll: t("discovery.layer.theoryRoleAll"),
+    theoryRoles: (["hypothesis_derivation", "tested", "extended", "framing", "mentioned"] as const).map((r) => ({
+      value: r,
+      label: t(`theoryRole.${r}`),
+    })),
+    layerMethods: t("discovery.layer.methods"),
+    analysis: t("discovery.layer.analysis"),
+    design: t("discovery.layer.design"),
+    time: t("discovery.layer.time"),
+    cmb: t("discovery.layer.cmb"),
+    cmbAll: t("discovery.layer.cmbAll"),
+    cmbStrict: t("discovery.layer.cmbStrict"),
+    cmbAny: t("discovery.layer.cmbAny"),
+    layerSample: t("discovery.layer.sample"),
+    sampleSize: t("discovery.layer.sampleSize"),
+    minN: t("discovery.layer.minN"),
+    maxN: t("discovery.layer.maxN"),
+    applyN: t("discovery.layer.applyN"),
+    samples: t("filters.samples"),
+    countries: t("filters.countries"),
+    layerFindings: t("discovery.layer.findings"),
+    outcomes: t("discovery.layer.outcomes"),
+    gaps: t("discovery.layer.gaps"),
+    layerMeta: t("discovery.layer.meta"),
+    years: t("filters.years"),
+    types: t("filters.types"),
+    trustLabel: t("filters.trust.label"),
+    trustAll: t("filters.trust.all"),
+    trustHigh: t("filters.trust.high"),
+    trustMid: t("filters.trust.mid"),
+    matrix: t("filters.matrix"),
+  };
 
   const scopedPaths = allPaths.filter((r) => paperIds.has(r.paper_id));
   const relationResult = hasQuestion(relQuery) ? searchRelations(scopedPaths, concepts, relQuery) : null;
@@ -369,7 +450,7 @@ export async function DiscoveryWorkspace({
       </div>
 
       <div className="discovery-layout">
-        <DiscoverySidebar query={query} rel={relState} facets={facets} basePath={basePath} />
+        <DiscoverySidebar query={query} rel={relState} facets={facets} strings={sidebarStrings} basePath={basePath} />
 
         <div className="discovery-main">
           <div className="discovery-tabs" role="tablist" aria-label={t("discovery.title")}>
