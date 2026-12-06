@@ -198,6 +198,8 @@ function ActiveFilterChips({
   if (query.q) pushChip("q", `“${query.q}”`, { ...query, q: "" });
   for (const v of query.domains) pushChip(`dom:${v}`, label(t, "domain", v), { ...query, domains: query.domains.filter((x) => x !== v) });
   for (const v of query.exDomains) pushChip(`exdom:${v}`, `${t("discovery.excludedPrefix")}: ${label(t, "domain", v)}`, { ...query, exDomains: query.exDomains.filter((x) => x !== v) }, true);
+  for (const v of query.theoryFamilies) pushChip(`tf:${v}`, label(t, "tfamily", v), { ...query, theoryFamilies: query.theoryFamilies.filter((x) => x !== v) });
+  for (const v of query.exTheoryFamilies) pushChip(`extf:${v}`, `${t("discovery.excludedPrefix")}: ${label(t, "tfamily", v)}`, { ...query, exTheoryFamilies: query.exTheoryFamilies.filter((x) => x !== v) }, true);
   for (const v of query.theories) pushChip(`th:${v}`, v, { ...query, theories: query.theories.filter((x) => x !== v) });
   for (const v of query.exTheories) pushChip(`exth:${v}`, `${t("discovery.excludedPrefix")}: ${v}`, { ...query, exTheories: query.exTheories.filter((x) => x !== v) }, true);
   if (query.theoryRole) pushChip("throle", t(`theoryRole.${query.theoryRole}` as Parameters<Translate>[0]), { ...query, theoryRole: "" });
@@ -280,6 +282,8 @@ export async function DiscoveryWorkspace({
     switch (facet) {
       case "domains":
         return label(t, "domain", v);
+      case "theoryFamilies":
+        return label(t, "tfamily", v);
       case "methods":
         return label(t, "method", v);
       case "designs":
@@ -307,6 +311,7 @@ export async function DiscoveryWorkspace({
 
   const facets: FacetBuckets = {
     domains: facetList("domains"),
+    theoryFamilies: facetList("theoryFamilies"),
     theories: facetList("theories"),
     designs: facetList("designs"),
     methods: facetList("methods"),
@@ -326,6 +331,9 @@ export async function DiscoveryWorkspace({
     undoExclude: t("discovery.sidebar.undoExclude"),
     layerDomains: t("discovery.layer.domains"),
     layerTheories: t("discovery.layer.theories"),
+    theoryFamilies: t("discovery.layer.theoryFamilies"),
+    specificTheory: t("discovery.layer.specificTheory"),
+    searchTheory: t("discovery.layer.searchTheory"),
     theoryRole: t("discovery.layer.theoryRole"),
     theoryRoleAll: t("discovery.layer.theoryRoleAll"),
     theoryRoles: (["hypothesis_derivation", "tested", "extended", "framing", "mentioned"] as const).map((r) => ({
@@ -519,7 +527,7 @@ export async function DiscoveryWorkspace({
                         </Link>
                         <div className="muted paper-card-meta">{details}</div>
                         <div className="paper-anatomy">
-                          {paper.theories.slice(0, 3).map((th, idx) => (
+                          {paper.theories.filter((th) => th.role !== "mentioned").slice(0, 3).map((th, idx) => (
                             <Link key={`${th.name}-${idx}`} href={buildDiscoveryUrl(basePath, { ...query, theories: [th.name] }, relState)} className="anatomy-pill anatomy-theory">
                               {th.name}
                             </Link>

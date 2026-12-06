@@ -2,7 +2,7 @@
 import { MESSAGES } from "./messages";
 import type { MessageKey, Translate } from "./i18n";
 
-export type LabelGroup = "status" | "sign" | "effect" | "estimate" | "sort" | "design" | "sample" | "ptype" | "badge" | "role" | "domain" | "method" | "time" | "gap";
+export type LabelGroup = "status" | "sign" | "effect" | "estimate" | "sort" | "design" | "sample" | "ptype" | "badge" | "role" | "domain" | "method" | "time" | "gap" | "tfamily";
 
 export function label(t: Translate, group: LabelGroup, key: string): string {
   const full = `${group}.${key}`;

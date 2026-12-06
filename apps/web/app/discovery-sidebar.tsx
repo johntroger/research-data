@@ -24,6 +24,9 @@ export interface SidebarStrings {
   undoExclude: string;
   layerDomains: string;
   layerTheories: string;
+  theoryFamilies: string;
+  specificTheory: string;
+  searchTheory: string;
   theoryRole: string;
   theoryRoleAll: string;
   theoryRoles: { value: string; label: string }[];
@@ -59,6 +62,7 @@ const EXCLUDE_PARAM: Partial<Record<DiscoveryFacetName, keyof DiscoveryQuery>> =
   years: "exYears",
   types: "exTypes",
   domains: "exDomains",
+  theoryFamilies: "exTheoryFamilies",
   theories: "exTheories",
   designs: "exDesigns",
   methods: "exMethods",
@@ -163,6 +167,13 @@ export function DiscoverySidebar({
   const router = useRouter();
   const [minN, setMinN] = useState(query.minN ? String(query.minN) : "");
   const [maxN, setMaxN] = useState(query.maxN ? String(query.maxN) : "");
+  const [theoryFilter, setTheoryFilter] = useState("");
+
+  const filteredTheoryOptions = theoryFilter.trim()
+    ? facets.theories.filter(
+        (o) => o.value !== "unknown" && o.label.toLowerCase().includes(theoryFilter.trim().toLowerCase()),
+      )
+    : facets.theories.filter((o) => o.value !== "unknown" && (o.count >= 2 || o.selected || o.excluded));
 
   const pushQuery = (next: DiscoveryQuery) => router.push(buildDiscoveryUrl(basePath, next, rel));
   const active = hasActiveDiscoveryFilters(query);
@@ -197,6 +208,8 @@ export function DiscoverySidebar({
                 exTypes: [],
                 domains: [],
                 exDomains: [],
+                theoryFamilies: [],
+                exTheoryFamilies: [],
                 theories: [],
                 exTheories: [],
                 theoryRole: "",
@@ -244,7 +257,40 @@ export function DiscoverySidebar({
             ))}
           </select>
         </label>
-        <FacetChecklist facet="theories" options={facets.theories} query={query} rel={rel} basePath={basePath} excludeTitle={strings.excludeTitle} undoExclude={strings.undoExclude} limit={8} />
+        <div className="facet-subgroup">
+          <div className="facet-subhead">{strings.theoryFamilies}</div>
+          <FacetChecklist
+            facet="theoryFamilies"
+            options={facets.theoryFamilies}
+            query={query}
+            rel={rel}
+            basePath={basePath}
+            excludeTitle={strings.excludeTitle}
+            undoExclude={strings.undoExclude}
+            limit={8}
+          />
+        </div>
+        <details className="facet-subdetails" open={query.theories.length > 0 || query.exTheories.length > 0}>
+          <summary>{strings.specificTheory}</summary>
+          <input
+            type="search"
+            className="facet-mini-search"
+            value={theoryFilter}
+            onChange={(e) => setTheoryFilter(e.target.value)}
+            placeholder={strings.searchTheory}
+            aria-label={strings.searchTheory}
+          />
+          <FacetChecklist
+            facet="theories"
+            options={filteredTheoryOptions}
+            query={query}
+            rel={rel}
+            basePath={basePath}
+            excludeTitle={strings.excludeTitle}
+            undoExclude={strings.undoExclude}
+            limit={12}
+          />
+        </details>
       </details>
 
       {/* Layer 3: Methods & Bias Control */}

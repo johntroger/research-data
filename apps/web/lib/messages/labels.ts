@@ -98,4 +98,12 @@ export const labels = defineMessages({
   "time.unknown": { vi: "(không rõ)", en: "(unknown)" },
   // Research gap unknown fallback (gap.* keys are in sheet.ts)
   "gap.unknown": { vi: "(không rõ)", en: "(unknown)" },
+  // Theory families (grouped for clean sidebar UX)
+  "tfamily.cognition_signal": { vi: "Tín hiệu, Quy gán & Nhận thức", en: "Signaling, Attribution & Cognition" },
+  "tfamily.social_relational": { vi: "Bản sắc, Trao đổi & Quan hệ", en: "Identity, Exchange & Relationship" },
+  "tfamily.media_persuasion": { vi: "Truyền thông, Thuyết phục & S-O-R", en: "Media, Persuasion & S-O-R" },
+  "tfamily.ethics_morality": { vi: "Đạo đức & Chuẩn mực", en: "Ethics & Moral Frameworks" },
+  "tfamily.affect_attachment": { vi: "Cảm xúc, Thẩm định & Gắn kết", en: "Affect, Appraisal & Attachment" },
+  "tfamily.brand_strategy": { vi: "Thương hiệu & Chiến lược giá trị", en: "Brand & Value Strategy" },
+  "tfamily.unknown": { vi: "(chưa có lý thuyết nền)", en: "(no grounding theory)" },
 });

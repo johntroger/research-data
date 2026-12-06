@@ -5,12 +5,14 @@
  * and hypothesis outcomes, while staying compatible with legacy /library query params.
  */
 import { decadeOf, TRUST_LIMITS, warnShare, type LibraryItem } from "./library";
+import { theoryFamilyOf } from "./theory-taxonomy";
 
 export type DiscoveryView = "papers" | "paths" | "scales" | "matrix";
 
 export interface TheoryRef {
   name: string;
   role: string;
+  family?: string;
 }
 
 export interface DiscoveryItem extends LibraryItem {
@@ -60,6 +62,8 @@ export interface DiscoveryQuery {
   exTypes: string[];
   domains: string[];
   exDomains: string[];
+  theoryFamilies: string[];
+  exTheoryFamilies: string[];
   theories: string[];
   exTheories: string[];
   theoryRole: string;
@@ -83,6 +87,7 @@ export interface DiscoveryQuery {
 
 export const DISCOVERY_FACETS = [
   "domains",
+  "theoryFamilies",
   "theories",
   "designs",
   "methods",
@@ -130,6 +135,8 @@ export function parseDiscoveryQuery(params: Record<string, string | string[] | u
     exTypes: list(params.ex_type),
     domains: list(params.domain),
     exDomains: list(params.ex_domain),
+    theoryFamilies: list(params.tfamily),
+    exTheoryFamilies: list(params.ex_tfamily),
     theories: list(params.theory),
     exTheories: list(params.ex_theory),
     theoryRole: one("theory_role").trim(),
@@ -163,6 +170,8 @@ export function discoveryQueryString(q: DiscoveryQuery, omitView?: boolean): str
   if (q.exTypes.length) p.set("ex_type", q.exTypes.join(","));
   if (q.domains.length) p.set("domain", q.domains.join(","));
   if (q.exDomains.length) p.set("ex_domain", q.exDomains.join(","));
+  if (q.theoryFamilies.length) p.set("tfamily", q.theoryFamilies.join(","));
+  if (q.exTheoryFamilies.length) p.set("ex_tfamily", q.exTheoryFamilies.join(","));
   if (q.theories.length) p.set("theory", q.theories.join(","));
   if (q.exTheories.length) p.set("ex_theory", q.exTheories.join(","));
   if (q.theoryRole) p.set("theory_role", q.theoryRole);
@@ -212,7 +221,11 @@ function matchesText(item: DiscoveryItem, q: string): boolean {
 const anyOf = (wanted: string[], have: string[]) => wanted.length === 0 || wanted.some((w) => have.includes(w));
 const noneOf = (excluded: string[], have: string[]) => excluded.length === 0 || !excluded.some((e) => have.includes(e));
 
-export function discoveryValuesOf(item: DiscoveryItem, facet: DiscoveryFacetName): string[] {
+function activeTheoriesOf(item: DiscoveryItem, includeMentioned = false): TheoryRef[] {
+  return includeMentioned ? item.theories : item.theories.filter((t) => t.role !== "mentioned");
+}
+
+export function discoveryValuesOf(item: DiscoveryItem, facet: DiscoveryFacetName, includeMentioned = false): string[] {
   switch (facet) {
     case "years":
       return [decadeOf(item.year)];
@@ -220,8 +233,14 @@ export function discoveryValuesOf(item: DiscoveryItem, facet: DiscoveryFacetName
       return item.paperType ? [item.paperType] : ["unknown"];
     case "domains":
       return item.domains.length ? item.domains : ["unknown"];
-    case "theories":
-      return item.theories.length ? [...new Set(item.theories.map((t) => t.name))] : ["unknown"];
+    case "theoryFamilies": {
+      const active = activeTheoriesOf(item, includeMentioned);
+      return active.length ? [...new Set(active.map((t) => t.family ?? theoryFamilyOf(t.name)))] : ["unknown"];
+    }
+    case "theories": {
+      const active = activeTheoriesOf(item, includeMentioned);
+      return active.length ? [...new Set(active.map((t) => t.name))] : ["unknown"];
+    }
     case "designs":
       return item.designs.length ? item.designs : ["unknown"];
     case "methods":
@@ -243,6 +262,7 @@ const EXCLUDE_KEY: Partial<Record<DiscoveryFacetName, keyof DiscoveryQuery>> = {
   years: "exYears",
   types: "exTypes",
   domains: "exDomains",
+  theoryFamilies: "exTheoryFamilies",
   theories: "exTheories",
   designs: "exDesigns",
   methods: "exMethods",
@@ -253,9 +273,10 @@ const EXCLUDE_KEY: Partial<Record<DiscoveryFacetName, keyof DiscoveryQuery>> = {
 function passesDiscovery(item: DiscoveryItem, q: DiscoveryQuery, skip?: DiscoveryFacetName): boolean {
   if (q.ids.length > 0 && !q.ids.includes(item.id)) return false;
   if (!matchesText(item, q.q)) return false;
+  const includeMentioned = q.theoryRole === "mentioned";
 
   for (const facet of DISCOVERY_FACETS) {
-    const vals = discoveryValuesOf(item, facet);
+    const vals = discoveryValuesOf(item, facet, includeMentioned);
     if (facet !== skip && !anyOf(q[facet] as string[], vals)) return false;
     const exKey = EXCLUDE_KEY[facet];
     if (exKey && !noneOf(q[exKey] as string[], vals)) return false;
@@ -293,8 +314,9 @@ export interface DiscoveryFacetOption {
 export function discoveryFacetOptions(items: DiscoveryItem[], q: DiscoveryQuery, facet: DiscoveryFacetName): DiscoveryFacetOption[] {
   const base = items.filter((item) => passesDiscovery(item, q, facet));
   const counts = new Map<string, number>();
+  const includeMentioned = q.theoryRole === "mentioned";
   for (const item of base) {
-    for (const v of new Set(discoveryValuesOf(item, facet))) {
+    for (const v of new Set(discoveryValuesOf(item, facet, includeMentioned))) {
       counts.set(v, (counts.get(v) ?? 0) + 1);
     }
   }

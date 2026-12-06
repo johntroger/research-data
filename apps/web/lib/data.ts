@@ -5,6 +5,7 @@
 import type { Badge } from "@research-data/schema";
 import type { ConceptDetail } from "./concepts";
 import type { DataRelease } from "./release";
+import { canonicalizeTheory, theoryFamilyOf } from "./theory-taxonomy";
 import type { DiscoveryItem, ScaleRow } from "./discovery";
 import type { LibraryItem } from "./library";
 import { buildSheet, type Sheet, type SummaryRow } from "./paper-sheet";
@@ -145,7 +146,7 @@ export async function listLibraryItems(): Promise<LibraryItem[]> {
 
 /** Full 6-layer academic discovery records for the Scopus/WoS workspace (step 3c.1). */
 export async function listDiscoveryItems(): Promise<DiscoveryItem[]> {
-  const [papers, studies, samples, matrices, counts, theories, measurements, paths, constructs] = await Promise.all([
+  const [papers, studies, samples, matrices, counts, theories, canonicalTheories, measurements, paths, constructs] = await Promise.all([
     listPapers(),
     restAll<{
       paper_id: string;
@@ -160,9 +161,10 @@ export async function listDiscoveryItems(): Promise<DiscoveryItem[]> {
     ),
     restAll<{ paper_id: string }>("correlation_matrices?select=paper_id&order=id"),
     listBadgeCounts(),
-    restAll<{ paper_id: string; theory_name_original: string; application_role: string }>(
-      "paper_theories?select=paper_id,theory_name_original,application_role&order=id",
+    restAll<{ paper_id: string; theory_name_original: string; theory_id: string | null; application_role: string }>(
+      "paper_theories?select=paper_id,theory_name_original,theory_id,application_role&order=id",
     ),
+    restAll<{ id: string; canonical_name: string }>("theories?select=id,canonical_name&order=id"),
     restAll<{ paper_id: string; construct_label_original: string; canonical_construct_id: string | null }>(
       "measurements?select=paper_id,construct_label_original,canonical_construct_id&order=id",
     ),
@@ -184,6 +186,7 @@ export async function listDiscoveryItems(): Promise<DiscoveryItem[]> {
   const pathsBy = by(paths);
   const matrixIds = new Set(matrices.map((m) => m.paper_id));
   const constructById = new Map(constructs.map((c) => [c.id, c]));
+  const theoryById = new Map(canonicalTheories.map((th) => [th.id, th.canonical_name]));
 
   return papers.map((p) => {
     const c = counts.get(p.id);
@@ -218,7 +221,10 @@ export async function listDiscoveryItems(): Promise<DiscoveryItem[]> {
       verified: c?.verified ?? 0,
       attention: c?.attention ?? 0,
       interpreted: c?.interpreted ?? 0,
-      theories: pTheories.map((t) => ({ name: t.theory_name_original, role: t.application_role })),
+      theories: pTheories.map((t) => {
+        const name = canonicalizeTheory(t.theory_name_original, t.theory_id ? theoryById.get(t.theory_id) : null);
+        return { name, role: t.application_role, family: theoryFamilyOf(name) };
+      }),
       analysisMethods: uniq(pStudies.flatMap((s) => s.analysis_method ?? [])),
       timeDesigns: uniq(pStudies.map((s) => s.time_design)),
       cmbStatus: hasStrictCmb ? "strict" : hasAnyCmb ? "harman_only" : "none",
