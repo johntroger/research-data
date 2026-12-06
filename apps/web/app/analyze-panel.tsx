@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { buildDiscoveryUrl, type RelationUrlState } from "@/app/discovery-sidebar";
-import type { DiscoveryItem, DiscoveryQuery } from "@/lib/discovery";
+import { buildDiscoveryUrl, type DiscoveryItem, type DiscoveryQuery, type RelationUrlState } from "@/lib/discovery";
 import type { Translate } from "@/lib/i18n";
 import { label } from "@/lib/labels";
 import { decadeOf } from "@/lib/library";

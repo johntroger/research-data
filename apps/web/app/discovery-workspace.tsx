@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { AnalyzePanel } from "@/app/analyze-panel";
 import { CorpusBlock } from "@/app/corpus-block";
-import { DiscoverySidebar, buildDiscoveryUrl, type FacetBuckets, type RelationUrlState } from "@/app/discovery-sidebar";
+import { DiscoverySidebar, type FacetBuckets } from "@/app/discovery-sidebar";
 import { ForestPlot } from "@/app/forest-plot";
 import { CopyButton } from "@/app/library/copy-button";
 import { MarkedBar, MarkedToggle } from "@/app/marked-list";
@@ -21,6 +21,7 @@ import {
   paperLabel as dataPaperLabel,
 } from "@/lib/data";
 import {
+  buildDiscoveryUrl,
   DISCOVERY_FACETS,
   discoveryFacetOptions,
   discoveryQueryString,
@@ -30,6 +31,7 @@ import {
   type DiscoveryItem,
   type DiscoveryQuery,
   type DiscoveryView,
+  type RelationUrlState,
 } from "@/lib/discovery";
 import { buildForest } from "@/lib/forest";
 import type { Translate } from "@/lib/i18n";

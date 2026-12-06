@@ -318,6 +318,39 @@ export function discoveryFacetOptions(items: DiscoveryItem[], q: DiscoveryQuery,
     });
 }
 
+export interface RelationUrlState {
+  a: string;
+  b: string;
+  dir: string;
+  role: string;
+  status: string[];
+  est: string[];
+  sign: string[];
+  equiv: boolean;
+  sort: string;
+  includeWarn: boolean;
+}
+
+export function buildDiscoveryUrl(basePath: string, q: DiscoveryQuery, rel?: RelationUrlState): string {
+  const sp = new URLSearchParams(discoveryQueryString(q));
+  if (rel) {
+    if (rel.a) sp.set("a", rel.a);
+    if (rel.b) sp.set("b", rel.b);
+    if (rel.a || rel.b) {
+      if (rel.dir !== "ab") sp.set("dir", rel.dir);
+      if (rel.role !== "direct") sp.set("role", rel.role);
+      for (const s of rel.status) sp.append("status", s);
+      for (const e of rel.est) sp.append("est", e);
+      for (const s of rel.sign) sp.append("sign", s);
+      if (!rel.equiv) sp.set("equiv", "0");
+      if (rel.sort !== "year") sp.set("sort", rel.sort);
+      if (rel.includeWarn) sp.set("warn", "1");
+    }
+  }
+  const qs = sp.toString();
+  return qs ? `${basePath}?${qs}` : basePath;
+}
+
 export function hasActiveDiscoveryFilters(q: DiscoveryQuery): boolean {
   return Boolean(
     q.ids.length > 0 ||

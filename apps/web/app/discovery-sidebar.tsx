@@ -4,26 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useT } from "@/app/i18n-provider";
 import {
-  discoveryQueryString,
+  buildDiscoveryUrl,
   hasActiveDiscoveryFilters,
   type DiscoveryFacetName,
   type DiscoveryFacetOption,
   type DiscoveryQuery,
+  type RelationUrlState,
 } from "@/lib/discovery";
 import { countryLabel, label } from "@/lib/labels";
-
-export interface RelationUrlState {
-  a: string;
-  b: string;
-  dir: string;
-  role: string;
-  status: string[];
-  est: string[];
-  sign: string[];
-  equiv: boolean;
-  sort: string;
-  includeWarn: boolean;
-}
 
 export type FacetBuckets = Record<DiscoveryFacetName, DiscoveryFacetOption[]>;
 
@@ -37,26 +25,6 @@ const EXCLUDE_PARAM: Partial<Record<DiscoveryFacetName, keyof DiscoveryQuery>> =
   samples: "exSamples",
   countries: "exCountries",
 };
-
-export function buildDiscoveryUrl(basePath: string, q: DiscoveryQuery, rel?: RelationUrlState): string {
-  const sp = new URLSearchParams(discoveryQueryString(q));
-  if (rel) {
-    if (rel.a) sp.set("a", rel.a);
-    if (rel.b) sp.set("b", rel.b);
-    if (rel.a || rel.b) {
-      if (rel.dir !== "ab") sp.set("dir", rel.dir);
-      if (rel.role !== "direct") sp.set("role", rel.role);
-      for (const s of rel.status) sp.append("status", s);
-      for (const e of rel.est) sp.append("est", e);
-      for (const s of rel.sign) sp.append("sign", s);
-      if (!rel.equiv) sp.set("equiv", "0");
-      if (rel.sort !== "year") sp.set("sort", rel.sort);
-      if (rel.includeWarn) sp.set("warn", "1");
-    }
-  }
-  const qs = sp.toString();
-  return qs ? `${basePath}?${qs}` : basePath;
-}
 
 function FacetChecklist({
   facet,
