@@ -10,7 +10,7 @@ export const sheet = defineMessages({
   "sheet.what.h": { vi: "Bài này đóng góp gì", en: "What the paper contributes" },
   "sheet.what.gap": { vi: "Khoảng trống: {gap}", en: "Gap: {gap}" },
   "gap.evidence": { vi: "thiếu bằng chứng", en: "lack of evidence" },
-  "gap.knowledge": { vi: "Khoảng trống nghiên cứu", en: "knowledge gap" },
+  "gap.knowledge": { vi: "chưa có nghiên cứu", en: "knowledge gap" },
   "gap.practical_knowledge": { vi: "thiếu hụt tri thức thực tiễn", en: "practical-knowledge gap" },
   "gap.methodological": { vi: "phương pháp", en: "methodological" },
   "gap.empirical": { vi: "thực nghiệm", en: "empirical" },
