@@ -2,6 +2,12 @@
 
 > Tách từ `PROJECT_PLAN.md` (Mục 0) ở bước 0.9. Phiên bản mới nhất ở trên cùng.
 
+### Version 3.9.117 (so với 3.9.116)
+
+| # | Thay đổi | Lý do |
+| :--- | :--- | :--- |
+| 1 | Sửa quyết định **D13** (`PROJECT_PLAN.md`, `docs/architecture.md`, `docs/usage.md`, `apps/web/.env.example`): **giữ Supabase cloud, ngừng dùng Docker Desktop / Supabase local**. Web chạy trên máy đọc thẳng Supabase `prod` bằng khóa `anon` chỉ đọc; xem trước thay đổi qua Vercel Preview; mọi thao tác ghi / migration lên `prod` luôn sao lưu trước | Chủ dự án không muốn chạy thử trên Docker nữa (06/12/2026) và chọn giữ Supabase (tránh chi phí viết lại tầng dữ liệu quan hệ sang Firebase) |
+
 ### Version 3.9.116 (so với 3.9.115)
 
 | # | Thay đổi | Lý do |

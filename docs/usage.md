@@ -2,9 +2,9 @@
 
 > Thêm một bài mới vào kho, đưa lên web công khai và dùng web để làm nghiên cứu. Nguồn trích xuất và thứ tự ưu tiên ở `CLAUDE.md` và Mục 4.5 (`docs/integrations.md`); kiểm mẫu độ đúng ở Mục 6.10–6.12 (`docs/quality-assurance.md`).
 
-## Thêm một bài mới (máy local)
+## Thêm một bài mới
 
-Cần Docker Desktop đang chạy và `pnpm db:start`.
+> Từ 06/12/2026 (D13 sửa): **không dùng Docker Desktop / Supabase local nữa**. `apps/web` chạy trên máy đọc thẳng Supabase `prod` bằng khóa `anon` chỉ đọc; các lệnh ghi bài mới lên `prod` luôn chạy sau khi sao lưu `prod` (xem mục *Đưa lên web công khai* bên dưới). Quy trình 8 bước dưới đây là đường đi chuẩn khi nạp bài:
 
 | Bước | Ai | Lệnh / việc |
 | :--- | :--- | :--- |
@@ -33,7 +33,7 @@ Web đọc dữ liệu qua REST, giữ mỗi câu trả lời tối đa 60 giây
 
 ## Dùng web
 
-* Web công khai: https://research-data-five.vercel.app. Chạy trên máy: `pnpm web:dev`, mở http://localhost:3000 (đọc database local; `/admin/quality` chỉ có ở máy dev hoặc khi đăng nhập chủ).
+* Web công khai: https://research-data-five.vercel.app. Chạy trên máy (không cần Docker): trỏ `NEXT_PUBLIC_SUPABASE_URL` và `NEXT_PUBLIC_SUPABASE_ANON_KEY` trong `apps/web/.env.local` sang `SUPABASE_PROD_URL` / `SUPABASE_PROD_ANON_KEY` (khóa công khai chỉ đọc), rồi chạy `pnpm web:dev` và mở http://localhost:3000.
 * **Trang chủ** là tìm theo quan hệ: gõ biến A, biến B (hoặc một biến để xem mọi quan hệ của nó), chọn chiều và vai trò; thanh tổng hợp chỉ tính ✓ và ★ theo mặc định. Từ gõ vào khớp ở đầu từ ("trust" không khớp "distrust").
 * Bấm một kiểm định để mở bài: Tóm tắt nhanh ở đầu, chi tiết và bằng chứng bên dưới, PDF tô khung ở câu trích. **Luôn đối chiếu với PDF** trước khi dùng một con số.
 * Xuất: Excel, Word APA 7, CSV (giá trị gốc), RIS / BibTeX; đúng danh sách đang lọc, kèm số hiệu bản dữ liệu.

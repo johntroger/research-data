@@ -45,8 +45,7 @@
 * Dùng **Supabase ngay từ đầu**, không có tầng SQLite trung gian.
 * **Ràng buộc gói Free:** mỗi tài khoản chỉ có **2 project đang hoạt động**, và chủ dự án **đã dùng 1 project** cho việc khác. Vì vậy:
   * **Môi trường `prod`:** dùng **slot cloud duy nhất còn lại**.
-  * **Môi trường `dev`:** chạy **Supabase CLI local** (cần Docker Desktop trên Windows với WSL2; máy đã có WSL2, chưa có Docker, xem D13). Migrations được thử trên local trước, rồi mới áp dụng lên `prod`.
-  * **Phương án dự phòng** nếu không cài Docker: dùng chung project `prod` với một schema PostgreSQL riêng tên `dev`. Cách này rủi ro hơn, nên bắt buộc chạy `pg_dump` trước mỗi lần áp dụng migration.
+  * **Phát triển không dùng Docker (D13 sửa 06/12/2026):** ngừng dùng Supabase local / Docker Desktop. `apps/web` chạy trên máy đọc thẳng `prod` bằng khóa `anon` chỉ đọc (an toàn nhờ RLS), xem trước thay đổi qua Vercel Preview; các thao tác ghi dữ liệu hoặc áp dụng migration lên `prod` luôn sao lưu (`pg_dump`) trước. Nếu sau này cần môi trường `dev` tách biệt, dùng thêm một project Supabase cloud riêng thay vì Docker.
   * Project Free bị **tạm dừng sau khoảng 7 ngày không hoạt động**: workflow ping trong GitHub Actions (Mục 9.3) giữ project `prod` hoạt động.
 
 ---
@@ -65,7 +64,7 @@
 | Text layer PDF | **`unpdf`** (pdf.js) ở worker và trình xem PDF của web; `pdfjs-dist` cho OCR; **`tesseract.js`** cho OCR chạy tay |
 | Metadata | Crossref REST API, Unpaywall API; trích dẫn APA, RIS, BibTeX tự viết (`apps/web/lib/apa.ts`, `references.ts`) |
 | Embedding | Chưa dùng (tìm kiếm ngữ nghĩa để Giai đoạn 6) |
-| CSDL | Supabase PostgreSQL, RLS, Supabase Auth (link email, chỉ chủ dự án); **1 project cloud (`prod`)** + **Supabase CLI local (`dev`, chạy trên Docker)**; migrations bằng Supabase CLI. Chưa dùng pgvector |
+| CSDL | Supabase PostgreSQL, RLS, Supabase Auth (link email, chỉ chủ dự án); **1 project cloud (`prod`)**, không dùng Docker local (D13 sửa 06/12/2026); migrations bằng Supabase CLI. Chưa dùng pgvector |
 | Lưu trữ PDF phục vụ hiển thị | Cloudflare R2 (private) + presigned URL 5 phút (`@aws-sdk/client-s3`) |
 | Web | Next.js 16 App Router, React 19, CSS thuần (`app/globals.css`), pdf.js qua `unpdf`; giới hạn tốc độ bằng Upstash Redis |
 | Biểu đồ | SVG tự vẽ (biểu đồ rừng, bản đồ bằng chứng); chưa có mạng quan hệ |
