@@ -23,17 +23,16 @@ export default async function MatrixPage({ searchParams }: { searchParams: Promi
       <h1>{t("matrix.title")}</h1>
       <p className="muted">{t("matrix.intro")}</p>
       <LibraryFilters all={all} query={query} filtered={filtered} action="/matrix" />
-      <p className="muted" data-testid="matrix-total">
-        {filtered ? t("library.totalFiltered", { shown: papers.length, all: all.length }) : tn("library.total", all.length)}
+      <div className="library-toolbar">
+        <p className="library-total" data-testid="matrix-total">
+          {filtered ? t("library.totalFiltered", { shown: papers.length, all: all.length }) : tn("library.total", all.length)}
+        </p>
         {papers.length > 0 && (
-          <>
-            {" · "}
-            <a href={`/matrix/word?${libraryQueryString(query)}`} download data-testid="matrix-word">
-              {t("matrix.wordLink")}
-            </a>
-          </>
+          <a href={`/matrix/word?${libraryQueryString(query)}`} download className="export-chip" data-testid="matrix-word">
+            {t("matrix.wordLink")}
+          </a>
         )}
-      </p>
+      </div>
       {papers.length === 0 ? (
         <p className="muted">{t("library.noMatch")}</p>
       ) : (
