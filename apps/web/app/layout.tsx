@@ -47,8 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const [owner, release, { lang, t }] = await Promise.all([getOwner(), getLatestRelease(), getT()]);
   const navItems = [
-    { href: "/", label: t("nav.search") },
-    { href: "/library", label: t("nav.library") },
+    { href: "/", label: t("nav.discover") },
     { href: "/matrix", label: t("nav.matrix") },
     { href: "/concepts", label: t("nav.concepts") },
     { href: "/map", label: t("nav.map") },

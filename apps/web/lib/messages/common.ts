@@ -3,6 +3,7 @@ import { defineMessages } from "./define";
 /** The frame of every page: metadata, menu, header, footer, rate-limit answer. */
 export const common = defineMessages({
   "app.description": { vi: "Công cụ tham khảo: dữ liệu trích xuất từ bài báo khoa học, kèm bằng chứng trong PDF gốc.", en: "A reference tool: data extracted from academic papers, with the evidence in the original PDF." },
+  "nav.discover": { vi: "Khám phá", en: "Discover" },
   "nav.search": { vi: "Tìm theo quan hệ", en: "Relationship search" },
   "nav.library": { vi: "Thư viện", en: "Library" },
   "nav.matrix": { vi: "Ma trận", en: "Matrix" },

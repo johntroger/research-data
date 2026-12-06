@@ -73,4 +73,29 @@ export const labels = defineMessages({
   "role.dv": { vi: "biến phụ thuộc", en: "dependent variable" },
   "role.med": { vi: "trung gian", en: "mediator" },
   "role.mod": { vi: "điều tiết", en: "moderator" },
+  // SMM Domains
+  "domain.social_media": { vi: "Mạng xã hội (Social Media)", en: "Social Media" },
+  "domain.branding": { vi: "Thương hiệu (Branding)", en: "Branding" },
+  "domain.ethics": { vi: "Đạo đức & Minh bạch", en: "Ethics & Transparency" },
+  "domain.consumer_behavior": { vi: "Hành vi khách hàng", en: "Consumer Behavior" },
+  "domain.unknown": { vi: "(chưa phân miền)", en: "(unassigned)" },
+  // Analysis methods
+  "method.pls_sem": { vi: "PLS-SEM", en: "PLS-SEM" },
+  "method.cb_sem": { vi: "CB-SEM", en: "CB-SEM" },
+  "method.regression": { vi: "Hồi quy (Regression)", en: "Regression" },
+  "method.anova_ancova": { vi: "ANOVA / ANCOVA", en: "ANOVA / ANCOVA" },
+  "method.process_mediation": { vi: "PROCESS (Hayes)", en: "PROCESS (Hayes)" },
+  "method.t_test": { vi: "t-test", en: "t-test" },
+  "method.hlm_multilevel": { vi: "HLM / Đa tầng", en: "HLM / Multilevel" },
+  "method.fsqca": { vi: "fsQCA", en: "fsQCA" },
+  "method.content_analysis": { vi: "Phân tích nội dung", en: "Content analysis" },
+  "method.other": { vi: "Khác", en: "Other" },
+  "method.unknown": { vi: "(không rõ)", en: "(unknown)" },
+  // Time designs
+  "time.cross_sectional": { vi: "Cắt ngang (Cross-sectional)", en: "Cross-sectional" },
+  "time.time_lagged": { vi: "Đa thời điểm (Time-lagged)", en: "Time-lagged" },
+  "time.longitudinal": { vi: "Theo dõi dọc (Longitudinal)", en: "Longitudinal" },
+  "time.unknown": { vi: "(không rõ)", en: "(unknown)" },
+  // Research gap unknown fallback (gap.* keys are in sheet.ts)
+  "gap.unknown": { vi: "(không rõ)", en: "(unknown)" },
 });
