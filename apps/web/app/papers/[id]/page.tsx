@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPaper, getPaperSheet, listFields, paperLabel } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
@@ -33,9 +34,18 @@ export default async function PaperPage({
 
   return (
     <>
-      <h1>{paperLabel(paper)}</h1>
-      <div className="paper-head" data-testid="paper-head">
-        {paper.authors.length > 0 && <p data-testid="paper-authors">{authorLine(paper.authors)}</p>}
+      <div className="paper-back">
+        <Link href="/library" className="back-link">
+          ← {t("nav.library")}
+        </Link>
+      </div>
+      <header className="paper-head" data-testid="paper-head">
+        <h1>{paperLabel(paper)}</h1>
+        {paper.authors.length > 0 && (
+          <p className="paper-authors" data-testid="paper-authors">
+            {authorLine(paper.authors)}
+          </p>
+        )}
         <p className="muted" data-testid="paper-source">
           {sourceLine(paper) || t("paper.noSource")}
           {paper.doi && (
@@ -47,7 +57,7 @@ export default async function PaperPage({
             </>
           )}
         </p>
-        <p data-testid="paper-facts">
+        <p className="paper-facts" data-testid="paper-facts">
           {[
             facts.type ? label(t, "ptype", facts.type) : null,
             facts.designs.length ? t("paper.facts.designs", { list: facts.designs.map((d) => label(t, "design", d)).join(", ") }) : null,
@@ -56,17 +66,16 @@ export default async function PaperPage({
             .filter(Boolean)
             .join(" · ")}
         </p>
-        <p className="muted" data-testid="paper-refs">
-          {t("paper.refs")}{" "}
-          <a href={`/export/refs?format=ris&paper=${paper.id}`} download>
+        <p className="muted paper-refs" data-testid="paper-refs">
+          <span>{t("paper.refs")}</span>{" "}
+          <a href={`/export/refs?format=ris&paper=${paper.id}`} download className="export-chip">
             RIS
-          </a>
-          {" · "}
-          <a href={`/export/refs?format=bibtex&paper=${paper.id}`} download>
+          </a>{" "}
+          <a href={`/export/refs?format=bibtex&paper=${paper.id}`} download className="export-chip">
             BibTeX
           </a>
         </p>
-      </div>
+      </header>
       {sheet && <PaperSheet sheet={sheet} paperId={paper.id} t={t} tn={tn} lang={lang} canView={canViewPdf() && Boolean(paper.pdf_path)} />}
       <h2 id="details" className="details-h">
         {t("sheet.details.h")}
