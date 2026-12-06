@@ -167,6 +167,11 @@ describe("the core packet", () => {
     expect(instructions).toMatch(/Do not read the whole PDF/);
     expect(instructions).toMatch(/NOT control variables/);
     expect(instructions).toMatch(/at most 3 theoretical contributions/);
+    // The rules added after the first pilot run (docs/extraction-v2.md 9.3): parts of a hypothesis, text-only results, quotes, evidence of constructs, verdicts.
+    expect(instructions).toMatch(/H1a, H1b/);
+    expect(instructions).toMatch(/go through the results section\s+paragraph by paragraph/);
+    expect(instructions).toMatch(/Do not derive a verdict from p/);
+    expect(instructions).toMatch(/core-2\.1-pilot/);
   });
 });
 
