@@ -40,6 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
     title: "Research Data",
     description: t("app.description"),
+    icons: { icon: "/logo.png" },
   };
 }
 
@@ -63,13 +64,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <header className="site-header">
             <div className="header-inner">
               <Link href="/" className="brand">
-                <span className="brand-mark" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                    <rect x="2.5" y="3" width="6.5" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-                    <rect x="11" y="3" width="6.5" height="14" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-                    <path d="M5 7h1.5M5 10h1.5M13.5 7H15M13.5 10H15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                  </svg>
-                </span>
+                <img src="/logo.png" alt="vneconomics" className="brand-logo" width={34} height={34} />
                 <span>Research Data</span>
               </Link>
               <SiteNav items={navItems} ariaLabel={lang === "vi" ? "Điều hướng chính" : "Primary navigation"} />
