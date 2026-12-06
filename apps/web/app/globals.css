@@ -1265,8 +1265,9 @@ button[type="submit"]:hover:not(:disabled) {
 
 /* Summary matrix (step 3b.2) */
 .matrix-scroll {
-  overflow-x: auto;
+  overflow: auto;
   max-width: 100%;
+  max-height: calc(100dvh - 190px);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1274,14 +1275,18 @@ button[type="submit"]:hover:not(:disabled) {
 }
 
 .matrix {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: 100%;
-  min-width: 720px;
+  min-width: 820px;
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .matrix thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   background: var(--surface-subtle);
   font-size: 12px;
   text-transform: uppercase;
@@ -1301,13 +1306,15 @@ button[type="submit"]:hover:not(:disabled) {
 .matrix-first {
   position: sticky;
   left: 0;
+  z-index: 2;
   background: var(--surface);
-  min-width: 200px;
-  max-width: 280px;
-  box-shadow: 1px 0 0 var(--border);
+  min-width: 240px;
+  max-width: 310px;
+  box-shadow: 2px 0 6px rgb(22 24 29 / 5%), 1px 0 0 var(--border);
 }
 
 .matrix thead th.matrix-first {
+  z-index: 4;
   background: var(--surface-subtle);
 }
 
@@ -2059,6 +2066,14 @@ button[type="submit"]:hover:not(:disabled) {
   align-items: start;
 }
 
+.discovery-layout-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.discovery-layout[data-sidebar-collapsed="true"] > .discovery-sidebar {
+  display: none;
+}
+
 @media (max-width: 960px) {
   .discovery-layout {
     grid-template-columns: 1fr;
@@ -2075,6 +2090,7 @@ button[type="submit"]:hover:not(:disabled) {
   top: 74px;
   max-height: calc(100dvh - 92px);
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 @media (max-width: 960px) {
@@ -2172,6 +2188,8 @@ button[type="submit"]:hover:not(:disabled) {
   gap: 4px;
   border-radius: 5px;
   padding: 2px 4px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .facet-row:hover {
@@ -3382,4 +3400,485 @@ a.anatomy-pill:hover {
 .measure-items-drawer {
   padding-top: 8px;
   border-top: 1px dashed var(--border);
+}
+
+
+/* Matrix Studio (M.2) */
+.matrix-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.matrix-toolbar-left,
+.matrix-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.matrix-filter-toggle {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.matrix-filter-toggle.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.matrix-relation-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  margin-bottom: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.matrix-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.matrix-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.matrix-preset-btn {
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+
+.matrix-preset-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.matrix-control-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.matrix-control-picks select,
+.matrix-ctrl-btn {
+  font-size: 12.5px;
+  padding: 5px 9px;
+}
+
+.matrix-col-picker {
+  position: relative;
+}
+
+.matrix-col-picker > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.matrix-col-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  min-width: 240px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  gap: 6px;
+}
+
+.matrix-col-menu label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.matrix-save-view {
+  margin-top: 4px;
+  font-size: 12px;
+  padding: 5px 10px;
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.matrix-sort-th {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.matrix-sort-th:hover {
+  color: var(--accent);
+}
+
+.matrix-group-row th {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--accent-border);
+}
+
+.matrix-paper-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.matrix-paper-head input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.matrix-paper-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.matrix-paper-link {
+  font-weight: 600;
+}
+
+.matrix-study-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+.matrix-paper-sub {
+  font-size: 12.5px;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.matrix-journal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.matrix-cell-stack {
+  display: grid;
+  gap: 5px;
+}
+
+.matrix-mini-note {
+  font-size: 11.5px;
+}
+
+.matrix-constructs {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+}
+
+.matrix-role-tag {
+  display: inline-block;
+  font-family: var(--font-code);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+
+.matrix-role-tag.role-iv {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.matrix-role-tag.role-med {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.matrix-role-tag.role-mod {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.matrix-role-tag.role-dv {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.matrix-prose {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 36ch;
+}
+
+.matrix-bullets {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  max-width: 38ch;
+}
+
+.matrix-pinned-paths {
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  display: grid;
+  gap: 3px;
+}
+
+.matrix-pinned-tag {
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.matrix-pinned-line {
+  line-height: 1.35;
+}
+
+.matrix-lines-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.matrix-compact .matrix th,
+.matrix-compact .matrix > tbody > tr > td {
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+
+.matrix-mobile-cards {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .matrix-desktop-only {
+    display: none;
+  }
+
+  .matrix-mobile-cards {
+    display: grid;
+    gap: 12px;
+  }
+
+  .matrix-mobile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    box-shadow: var(--shadow-xs);
+  }
+
+  .matrix-mobile-card-head {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--surface-subtle);
+    margin-bottom: 10px;
+  }
+
+  .matrix-mobile-dl {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .matrix-mobile-dl dt {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .matrix-mobile-dl dd {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .matrix-mobile-lines {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--surface-subtle);
+  }
+}
+
+/* 2D Cross-Tab Gap Matrix (M.3) */
+.crosstab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.crosstab-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.crosstab-controls select {
+  min-width: 180px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.crosstab-hint {
+  font-size: 12.5px;
+  margin-left: auto;
+  max-width: 48ch;
+}
+
+.crosstab-grid {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 640px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.crosstab-grid th,
+.crosstab-grid td {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.crosstab-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--surface-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 110px;
+}
+
+.crosstab-grid thead th.matrix-first {
+  z-index: 4;
+  text-align: left;
+  min-width: 200px;
+}
+
+.crosstab-grid tbody th.matrix-first {
+  text-align: left;
+  font-weight: 600;
+  background: var(--surface);
+}
+
+.crosstab-total {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.crosstab-empty {
+  background: var(--bg);
+  color: #a0a6b1;
+  font-size: 12px;
+}
+
+.crosstab-cell-btn {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text);
+}
+
+.crosstab-cell-btn:hover {
+  outline: 2px solid var(--accent);
+  background: rgb(255 255 255 / 55%);
+}
+
+.crosstab-cell-btn strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.crosstab-cell-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.crosstab-cell-support {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ok);
 }

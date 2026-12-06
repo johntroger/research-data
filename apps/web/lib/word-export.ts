@@ -121,12 +121,41 @@ export function relationsWordSpec(result: RelationResult, exportedAt: Date, prov
 export interface MatrixPaper {
   citation: string;
   title: string;
+  journal?: string | null;
+  journalQuartile?: string | null;
+  gapType?: string | null;
   row: MatrixRow;
 }
 
-/** Table 1: one row per paper (as the matrix page). Table 2: every test with badge and printed page. */
-export function matrixWordSpec(papers: MatrixPaper[], exportedAt: Date, filters: string, provenance = "", lang: Lang = "vi"): WordSpec {
+export type MatrixWordColumn =
+  | "paper"
+  | "theory"
+  | "constructs"
+  | "question"
+  | "design"
+  | "rigor"
+  | "scales"
+  | "outcome"
+  | "findings"
+  | "gap"
+  | "contributions"
+  | "limitations";
+
+const DEFAULT_MATRIX_COLUMNS: MatrixWordColumn[] = ["paper", "theory", "design", "outcome"];
+
+/** Table 1: one row per paper (dynamic columns matching the Matrix Studio view). Table 2: every test with badge and printed page. */
+export function matrixWordSpec(
+  papers: MatrixPaper[],
+  exportedAt: Date,
+  filters: string,
+  provenance = "",
+  lang: Lang = "vi",
+  columns?: MatrixWordColumn[],
+): WordSpec {
   const { t, tn } = tools(lang);
+  const vi = lang === "vi";
+  const activeCols: MatrixWordColumn[] = columns && columns.length > 0 ? columns : DEFAULT_MATRIX_COLUMNS;
+
   const outcome = (m: MatrixRow) => {
     const o = m.outcome;
     const counted = o.supported + o.notSupported + o.mixed;
@@ -138,20 +167,112 @@ export function matrixWordSpec(papers: MatrixPaper[], exportedAt: Date, filters:
   };
   const country = (c: string) => countryLabel(c, lang);
   const stamp = t("wd.matrix.stamp", { date: exportedAt.toISOString().slice(0, 10), papers: tn("n.papers", papers.length), filters: filters ? t("wd.matrix.filters", { filters }) : "" });
+
+  const colConfig: Record<MatrixWordColumn, { heading: string; width: number; cell: (p: MatrixPaper) => string }> = {
+    paper: {
+      heading: t("wd.matrix.col.source"),
+      width: 3,
+      cell: (p) => [p.citation, p.title, [p.journal, p.journalQuartile].filter(Boolean).join(" · ")].filter(Boolean).join("\n"),
+    },
+    theory: {
+      heading: t("wd.matrix.col.theory"),
+      width: 2.8,
+      cell: (p) => {
+        const list = columns ? (p.row.coreTheories.length > 0 ? p.row.coreTheories : p.row.theories) : p.row.theories;
+        return list.map((th) => `${th.name} (${tk(t, `theoryRole.${th.role}`)})`).join("\n") || "—";
+      },
+    },
+    constructs: {
+      heading: vi ? "Mô hình biến" : "Constructs",
+      width: 3,
+      cell: (p) => {
+        const { ivs, mediators, moderators, dvs } = p.row.constructs;
+        return (
+          [
+            ivs.length ? `IV: ${ivs.join(", ")}` : "",
+            mediators.length ? `M: ${mediators.join(", ")}` : "",
+            moderators.length ? `W: ${moderators.join(", ")}` : "",
+            dvs.length ? `DV: ${dvs.join(", ")}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n") || "—"
+        );
+      },
+    },
+    question: {
+      heading: vi ? "Câu hỏi nghiên cứu (◇)" : "Research Question (◇)",
+      width: 3,
+      cell: (p) => p.row.researchQuestion || "—",
+    },
+    design: {
+      heading: t("wd.matrix.col.design"),
+      width: 3,
+      cell: (p) =>
+        p.row.studies
+          .map((s) => `${p.row.studies.length > 1 ? `${s.label}: ` : ""}${s.design ? label(t, "design", s.design) : "?"}${sampleSummary(s, country) ? `, ${sampleSummary(s, country)}` : ""}`)
+          .join("\n") || "—",
+    },
+    rigor: {
+      heading: vi ? "Kỹ thuật & CMB" : "Methods & CMB",
+      width: 2.8,
+      cell: (p) =>
+        p.row.studies
+          .map((s) => {
+            const m = (s.analysisMethods ?? []).map((x) => label(t, "method", x)).join(", ");
+            const cmb = (s.cmbStatistical ?? []).length === 0 ? (vi ? "Không CMB" : "No CMB") : s.cmbWeakOnly ? "Harman only" : vi ? "CMB nghiêm ngặt" : "Strict CMB";
+            return `${p.row.studies.length > 1 ? `${s.label}: ` : ""}${[m || "—", cmb].join(" · ")}`;
+          })
+          .join("\n") || "—",
+    },
+    scales: {
+      heading: vi ? "Thang đo" : "Scales",
+      width: 2.8,
+      cell: (p) =>
+        p.row.scales
+          .slice(0, 6)
+          .map((sc) => `${sc.construct}${sc.source ? ` (${sc.source})` : ""}`)
+          .join("\n") || "—",
+    },
+    outcome: {
+      heading: t("wd.matrix.col.outcome"),
+      width: 2.5,
+      cell: (p) => outcome(p.row),
+    },
+    findings: {
+      heading: vi ? "Kết luận chính (◇)" : "Key Findings (◇)",
+      width: 3.2,
+      cell: (p) => p.row.keyFindings.map((f) => `• ${f}`).join("\n") || "—",
+    },
+    gap: {
+      heading: vi ? "Loại Gap" : "Gap Type",
+      width: 1.8,
+      cell: (p) => (p.gapType ? label(t, "gap", p.gapType) : "—"),
+    },
+    contributions: {
+      heading: vi ? "Đóng góp lý thuyết (◇)" : "Theoretical Contributions (◇)",
+      width: 3.2,
+      cell: (p) => p.row.statements.theoretical.slice(0, 3).map((s) => `• ${s}`).join("\n") || "—",
+    },
+    limitations: {
+      heading: vi ? "Hạn chế & Hướng mới (◇)" : "Limitations & Future (◇)",
+      width: 3.2,
+      cell: (p) =>
+        [
+          ...p.row.statements.limitations.slice(0, 2).map((s) => `[Limit] ${s}`),
+          ...p.row.statements.future.slice(0, 2).map((s) => `[Future] ${s}`),
+        ].join("\n") || "—",
+    },
+  };
+
   return {
     landscape: true,
     disclaimer: t("xl.disclaimer"),
     tables: [
       {
         title: t("wd.matrix.title1"),
-        columns: [t("wd.matrix.col.source"), t("wd.matrix.col.theory"), t("wd.matrix.col.design"), t("wd.matrix.col.outcome")],
-        widths: [3, 3, 3, 2.5],
-        rows: papers.map((p) => [
-          `${p.citation}\n${p.title}`,
-          p.row.theories.map((th) => `${th.name} (${tk(t, `theoryRole.${th.role}`)})`).join("\n") || "—",
-          p.row.studies.map((s) => `${p.row.studies.length > 1 ? `${s.label}: ` : ""}${s.design ? label(t, "design", s.design) : "?"}${sampleSummary(s, country) ? `, ${sampleSummary(s, country)}` : ""}`).join("\n") || "—",
-          outcome(p.row),
-        ]),
+        columns: activeCols.map((c) => colConfig[c].heading),
+        widths: activeCols.map((c) => colConfig[c].width),
+        rows: papers.map((p) => activeCols.map((c) => colConfig[c].cell(p))),
         note: `${stamp}${t("wd.matrix.note1")}`,
       },
       {

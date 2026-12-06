@@ -2,6 +2,12 @@
 
 > Tách từ `PROJECT_PLAN.md` (Mục 0) ở bước 0.9. Phiên bản mới nhất ở trên cùng.
 
+### Version 3.9.119 (so với 3.9.118)
+
+| # | Thay đổi | Lý do |
+| :--- | :--- | :--- |
+| 1 | Thêm **Giai đoạn 3d** trong `PROJECT_PLAN.md` và cập nhật Mục 8.4 trong `docs/ux-spec.md` (4 bước `M.1`–`M.4`): nâng cấp `/matrix` thành không gian bảng rộng chuyên dụng (ngăn lọc 6 tầng thu gọn, sửa lọc `Biến A ↔ Biến B` trên Ma trận, `sticky` 2 chiều, 4 Preset cột + *Saved Views*, khai thác toàn bộ trường học thuật sẵn có), tích hợp chế độ Ma trận giao thoa 2 chiều (*Cross-Tab Gap Matrix*), giữ điều hướng sang `/papers/[id]`, xuất Word APA 7 động và Excel 4 sheets (lược bỏ ngăn trượt PDF tại chỗ và Copy Markdown/LaTeX) | Chủ dự án chốt phạm vi nâng cấp toàn diện `/matrix` ngày 06/12/2026 sau khảo sát thực tế bản live và schema Supabase |
+
 ### Version 3.9.118 (so với 3.9.117)
 
 | # | Thay đổi | Lý do |

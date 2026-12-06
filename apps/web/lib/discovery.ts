@@ -16,6 +16,9 @@ export interface TheoryRef {
 }
 
 export interface DiscoveryItem extends LibraryItem {
+  journalQuartile?: string | null;
+  absRating?: string | null;
+  abdcRating?: string | null;
   theories: TheoryRef[];
   analysisMethods: string[];
   timeDesigns: string[];

@@ -9,7 +9,16 @@ import { canonicalizeTheory, theoryFamilyOf } from "./theory-taxonomy";
 import type { DiscoveryItem, ScaleRow } from "./discovery";
 import type { LibraryItem } from "./library";
 import { buildSheet, type MatrixInput, type MeasureInput, type Sheet, type StudyDetailInput, type SummaryRow } from "./paper-sheet";
-import { buildMatrix, type MatrixPath, type PathLine, type SampleRow, type TheoryRow } from "./matrix";
+import {
+  buildMatrix,
+  type MatrixMeasurementInput,
+  type MatrixPath,
+  type MatrixStatementFieldInput,
+  type MatrixSummaryInput,
+  type PathLine,
+  type SampleRow,
+  type TheoryRow,
+} from "./matrix";
 import type { Concept, PaperInfo, PathRow } from "./relations";
 
 export interface Paper {
@@ -212,6 +221,9 @@ export async function listDiscoveryItems(): Promise<DiscoveryItem[]> {
       authors: p.authors ?? [],
       year: p.year,
       journal: p.journal,
+      journalQuartile: p.journal_quartile ?? null,
+      absRating: p.abs_rating ?? null,
+      abdcRating: p.abdc_rating ?? null,
       doi: p.doi,
       volume: p.volume ?? null,
       issue: p.issue ?? null,
@@ -361,14 +373,48 @@ export async function listPathRows(): Promise<PathRow[]> {
   return attachPapers(await restAll<Omit<PathRow, "papers">>(`path_results?select=${PATH_BASE_COLUMNS}&order=paper_id,natural_key`));
 }
 
-/** What the summary matrix (step 3b.2) shows beside each paper: its theories, the sample of each study and every test. */
-export async function listMatrixData(): Promise<{ theories: TheoryRow[]; samples: SampleRow[]; paths: MatrixPath[] }> {
-  const [theories, samples, paths] = await Promise.all([
-    restAll<TheoryRow>("paper_theories?select=paper_id,theory_name_original,application_role&order=id"),
-    restAll<SampleRow>("samples?select=paper_id,study_id,n,country_iso,sample_type,studies(study_label,position,research_design)&order=id"),
+/** What the summary matrix (step 3b.2 + M.1) shows beside each paper: theories, study rigor/samples, tests, scales, summaries and statements. */
+export async function listMatrixData(): Promise<{
+  theories: TheoryRow[];
+  samples: SampleRow[];
+  paths: MatrixPath[];
+  measurements: MatrixMeasurementInput[];
+  summaries: MatrixSummaryInput[];
+  statementFields: MatrixStatementFieldInput[];
+}> {
+  const [theories, samples, paths, measurements, constructs, summaries, statementFields] = await Promise.all([
+    restAll<TheoryRow>("paper_theories?select=paper_id,theory_name_original,application_role,theories(canonical_name)&order=id"),
+    restAll<SampleRow>(
+      "samples?select=paper_id,study_id,n,country_iso,sample_type,market_type,industry_code,studies(study_label,position,research_design,time_design,analysis_method,software,cmb_statistical,cmb_weak_only)&order=id",
+    ),
     restAll<Omit<MatrixPath, "papers">>(`path_results?select=${PATH_BASE_COLUMNS},r2_dv&order=paper_id,natural_key`).then(attachPapers),
+    restAll<Omit<MatrixMeasurementInput, "canonical_name"> & { canonical_construct_id: string | null }>(
+      "measurements?select=paper_id,construct_label_original,canonical_construct_id,scale_source,n_items,alpha,cr,ave&order=paper_id,natural_key",
+    ),
+    restAll<{ id: string; canonical_name: string }>("constructs?select=id,canonical_name&order=id"),
+    restAll<MatrixSummaryInput>("paper_summaries?select=paper_id,research_question,question_page_index,question_match,findings&order=paper_id").catch(() => []),
+    restAll<MatrixStatementFieldInput>(
+      "extracted_fields?select=paper_id,natural_key,value&or=(natural_key.like.theoretical_contribution:*,natural_key.like.practical_implication:*,natural_key.like.limitation:*,natural_key.like.future_direction:*)&order=paper_id,natural_key",
+    ).catch(() => []),
   ]);
-  return { theories, samples, paths: paths as MatrixPath[] };
+  const constructById = new Map(constructs.map((c) => [c.id, c.canonical_name]));
+  return {
+    theories,
+    samples,
+    paths: paths as MatrixPath[],
+    measurements: measurements.map((m) => ({
+      paper_id: m.paper_id,
+      construct_label_original: m.construct_label_original,
+      canonical_name: m.canonical_construct_id ? (constructById.get(m.canonical_construct_id) ?? null) : null,
+      scale_source: m.scale_source,
+      n_items: m.n_items,
+      alpha: m.alpha,
+      cr: m.cr,
+      ave: m.ave,
+    })),
+    summaries,
+    statementFields,
+  };
 }
 
 /** The summary sheet of one paper (what it contributes, each study, each hypothesis, limits), from the tests and samples the visitor may see. */

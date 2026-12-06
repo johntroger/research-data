@@ -62,6 +62,7 @@ export const browse = defineMessages({
   "c.lines.page": { vi: "Trang", en: "Page" },
   "c.lines.pageShort": { vi: "tr. {p}", en: "p. {p}" },
   "c.lines.open": { vi: "mở", en: "open" },
+  "c.lines.copy": { vi: "Copy câu", en: "Copy sentence" },
   "c.status.supported": { vi: "✓ Ủng hộ", en: "✓ Supported" },
   "c.status.not_supported": { vi: "✗ Không ủng hộ", en: "✗ Not supported" },
   "c.status.partially_supported": { vi: "◐ Một phần", en: "◐ Partly" },

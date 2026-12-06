@@ -2,11 +2,12 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { AnalyzePanel } from "@/app/analyze-panel";
 import { CorpusBlock } from "@/app/corpus-block";
+import { DiscoveryShell } from "@/app/discovery-shell";
 import { DiscoverySidebar, type FacetBuckets, type SidebarStrings } from "@/app/discovery-sidebar";
 import { ForestPlot } from "@/app/forest-plot";
 import { CopyButton } from "@/app/library/copy-button";
 import { MarkedBar, MarkedToggle } from "@/app/marked-list";
-import { PaperLines } from "@/app/matrix/paper-lines";
+import { MatrixStudio, type MatrixStudioLabels } from "@/app/matrix/matrix-studio";
 import { PermalinkButton } from "@/app/permalink-button";
 import { apaReference } from "@/lib/apa";
 import { describeCorpus } from "@/lib/corpus";
@@ -37,7 +38,7 @@ import { buildForest } from "@/lib/forest";
 import type { Translate } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
 import { countryLabel, label, tk } from "@/lib/labels";
-import { buildMatrix, sampleSummary } from "@/lib/matrix";
+import { buildMatrix, filterMatrixByRelation, pathLine, type MatrixRow, type PathLine } from "@/lib/matrix";
 import {
   DEFAULT_QUERY,
   ESTIMATES,
@@ -380,13 +381,27 @@ export async function DiscoveryWorkspace({
   const stale = staleWarning(linkedRelease, release, lang);
 
   const scopedScales = allScales.filter((sc) => paperIds.has(sc.paperId));
+  const matrixRelationFilter = query.view === "matrix" ? filterMatrixByRelation(papers, allPaths, concepts, relQuery) : null;
+  const matrixPapers = matrixRelationFilter ? matrixRelationFilter.papers : papers;
   const matrixRows = buildMatrix(
-    papers.map((p) => p.id),
+    matrixPapers.map((p) => p.id),
     matrixData.theories,
     matrixData.samples,
     matrixData.paths,
     t("role.mod"),
+    {
+      measurements: matrixData.measurements,
+      summaries: matrixData.summaries,
+      statementFields: matrixData.statementFields,
+    },
   );
+  const matrixRowsRecord: Record<string, MatrixRow> = Object.fromEntries(matrixRows.entries());
+  const matrixMatchedPaths: Record<string, PathLine[]> = {};
+  if (matrixRelationFilter) {
+    for (const [pid, list] of matrixRelationFilter.matchedPathsByPaper.entries()) {
+      matrixMatchedPaths[pid] = list.map((r) => pathLine(r, t("role.mod")));
+    }
+  }
 
   const legacyQs = discoveryQueryString(query, true);
   const refsFilter = legacyQs ? `&${legacyQs}` : "";
@@ -457,7 +472,7 @@ export async function DiscoveryWorkspace({
         <ActiveFilterChips query={query} rel={relState} basePath={basePath} t={t} lang={lang} />
       </div>
 
-      <div className="discovery-layout">
+      <DiscoveryShell defaultCollapsed={query.view === "matrix"}>
         <DiscoverySidebar query={query} rel={relState} facets={facets} strings={sidebarStrings} basePath={basePath} />
 
         <div className="discovery-main">
@@ -472,7 +487,7 @@ export async function DiscoveryWorkspace({
               {t("discovery.view.scales")} <span className="tab-count">{scopedScales.length}</span>
             </Link>
             <Link href={tabHref("matrix")} role="tab" aria-selected={query.view === "matrix"} className="discovery-tab" data-testid="view-matrix">
-              {t("discovery.view.matrix")} <span className="tab-count">{papers.length}</span>
+              {t("discovery.view.matrix")} <span className="tab-count">{query.view === "matrix" ? matrixPapers.length : papers.length}</span>
             </Link>
           </div>
 
@@ -855,100 +870,87 @@ export async function DiscoveryWorkspace({
             </section>
           )}
 
-          {query.view === "matrix" && (
-            <section data-testid="matrix-view">
-              <div className="library-toolbar">
-                <p className="library-total" data-testid="matrix-total">
-                  {filtered ? t("library.totalFiltered", { shown: papers.length, all: allItems.length }) : tn("library.total", allItems.length)}
-                </p>
-                {papers.length > 0 && (
-                  <a href={`/matrix/word?${legacyQs}`} download className="export-chip" data-testid="matrix-word">
-                    {t("matrix.wordLink")}
-                  </a>
-                )}
-              </div>
-              {papers.length === 0 ? (
-                <p className="empty-state muted">{t("library.noMatch")}</p>
-              ) : (
-                <div className="matrix-scroll">
-                  <table className="matrix" data-testid="matrix">
-                    <thead>
-                      <tr>
-                        <th className="matrix-first">{t("matrix.col.paper")}</th>
-                        <th>{t("matrix.col.theory")}</th>
-                        <th>{t("matrix.col.design")}</th>
-                        <th>{t("matrix.col.outcome")}</th>
-                      </tr>
-                    </thead>
-                    {papers.map((paper) => {
-                      const row = matrixRows.get(paper.id)!;
-                      const who = paper.title
-                        ? paperLabel({ title: paper.title, authors: paper.authors, year: paper.year, journal: paper.journal, citekey: null, apa_citation: null })
-                        : null;
-                      const o = row.outcome;
-                      const counted = o.supported + o.notSupported + o.mixed;
-                      return (
-                        <tbody key={paper.id} data-testid={`matrix-${paper.id}`}>
-                          <tr>
-                            <td className="matrix-first">
-                              <Link href={`/papers/${paper.id}`}>{who && who !== paper.title ? who : paper.title ?? paper.id}</Link>
-                              <div className="muted">{paper.title ?? ""}</div>
-                            </td>
-                            <td>
-                              {row.theories.length === 0 ? (
-                                <span className="muted">—</span>
-                              ) : (
-                                row.theories.map((th) => (
-                                  <div key={th.name}>
-                                    {th.name} <span className="muted">({tk(t, `theoryRole.${th.role}`)})</span>
-                                  </div>
-                                ))
-                              )}
-                            </td>
-                            <td>
-                              {row.studies.length === 0 ? (
-                                <span className="muted">—</span>
-                              ) : (
-                                row.studies.map((st) => (
-                                  <div key={st.studyId}>
-                                    {row.studies.length > 1 ? `${st.label}: ` : ""}
-                                    {st.design ? label(t, "design", st.design) : "?"}
-                                    {sampleSummary(st, (c) => countryLabel(c, lang)) && <span className="muted"> · {sampleSummary(st, (c) => countryLabel(c, lang))}</span>}
-                                  </div>
-                                ))
-                              )}
-                            </td>
-                            <td data-testid="matrix-outcome">
-                              {counted === 0 && o.unchecked === 0 ? (
-                                <span className="muted">{t("matrix.noHypothesis")}</span>
-                              ) : (
-                                <>
-                                  <div>
-                                    {t("matrix.supported", { n: o.supported })} · {t("matrix.notSupported", { n: o.notSupported })}
-                                    {o.mixed > 0 && ` · ${t("matrix.mixed", { n: o.mixed })}`}
-                                  </div>
-                                  {o.unchecked > 0 && <div className="muted">{t("matrix.unchecked", { n: o.unchecked })}</div>}
-                                </>
-                              )}
-                            </td>
-                          </tr>
-                          {row.studies.some((st) => st.lines.length > 0) && (
-                            <tr className="matrix-detail">
-                              <td colSpan={4}>
-                                <PaperLines paperId={paper.id} count={row.studies.reduce((sum, st) => sum + st.lines.length, 0)} />
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      );
-                    })}
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
+          {query.view === "matrix" &&
+            (() => {
+              const allDesigns = new Set(matrixPapers.flatMap((p) => p.designs));
+              const allSamples = new Set(matrixPapers.flatMap((p) => p.sampleTypes));
+              const allTimes = new Set(matrixPapers.flatMap((p) => p.timeDesigns));
+              const allMethods = new Set(matrixPapers.flatMap((p) => p.analysisMethods));
+              const allGaps = new Set(matrixPapers.map((p) => p.gapType).filter((x): x is string => Boolean(x)));
+              const allDomains = new Set(matrixPapers.flatMap((p) => p.domains));
+              const allCountries = new Set(matrixPapers.flatMap((p) => p.countries));
+              const roles = ["tested", "extended", "hypothesis_derivation", "framing", "mentioned"] as const;
+              const statuses = ["supported", "not_supported", "partially_supported", "mixed", "not_hypothesized"] as const;
+              const activeFilterCount =
+                query.domains.length +
+                query.exDomains.length +
+                query.theoryFamilies.length +
+                query.exTheoryFamilies.length +
+                query.theories.length +
+                query.exTheories.length +
+                query.designs.length +
+                query.exDesigns.length +
+                query.methods.length +
+                query.exMethods.length +
+                query.timeDesigns.length +
+                query.samples.length +
+                query.exSamples.length +
+                query.countries.length +
+                query.exCountries.length +
+                query.gaps.length +
+                query.outcomes.length +
+                query.years.length +
+                query.exYears.length +
+                query.types.length +
+                query.exTypes.length +
+                (query.theoryRole ? 1 : 0) +
+                (query.cmb ? 1 : 0) +
+                (query.minN !== null || query.maxN !== null ? 1 : 0) +
+                (query.trust ? 1 : 0) +
+                (query.matrix ? 1 : 0);
+
+              const matrixExportQs = (() => {
+                const sp = new URLSearchParams(legacyQs);
+                if (hasQuestion(relQuery)) {
+                  for (const [k, v] of new URLSearchParams(queryToSearch(relQuery)).entries()) sp.set(k, v);
+                }
+                return sp.toString();
+              })();
+
+              const studioLabels: MatrixStudioLabels = {
+                totalText:
+                  filtered || matrixRelationFilter
+                    ? t("library.totalFiltered", { shown: matrixPapers.length, all: allItems.length })
+                    : tn("library.total", allItems.length),
+                wordHref: `/matrix/word?${matrixExportQs}`,
+                wordLabel: t("matrix.wordLink"),
+                excelHref: `/matrix/excel?${matrixExportQs}`,
+                excelLabel: lang === "vi" ? "Tải Excel (5 sheets)" : "Download Excel (5 sheets)",
+                emptyText: t("library.noMatch"),
+                unknown: t("filters.unknown"),
+                activeFilterCount,
+                relationFilterNote:
+                  matrixRelationFilter && hasQuestion(relQuery)
+                    ? lang === "vi"
+                      ? `Đang lọc Ma trận theo quan hệ “${relQuery.a || "*"} → ${relQuery.b || "*"}”: ${matrixPapers.length} bài`
+                      : `Matrix filtered by relation “${relQuery.a || "*"} → ${relQuery.b || "*"}”: ${matrixPapers.length} papers`
+                    : null,
+                clearRelationHref: matrixRelationFilter && hasQuestion(relQuery) ? buildDiscoveryUrl(basePath, query) : null,
+                designLabels: Object.fromEntries([...allDesigns].map((d) => [d, label(t, "design", d)])),
+                sampleLabels: Object.fromEntries([...allSamples].map((x) => [x, label(t, "sample", x)])),
+                timeLabels: Object.fromEntries([...allTimes].map((x) => [x, label(t, "time", x)])),
+                methodLabels: Object.fromEntries([...allMethods].map((x) => [x, label(t, "method", x)])),
+                gapLabels: Object.fromEntries([...allGaps].map((x) => [x, label(t, "gap", x)])),
+                domainLabels: Object.fromEntries([...allDomains].map((x) => [x, label(t, "domain", x)])),
+                countryLabels: Object.fromEntries([...allCountries].map((c) => [c, countryLabel(c, lang)])),
+                theoryRoleLabels: Object.fromEntries(roles.map((r) => [r, t(`theoryRole.${r}`)])),
+                statusLabels: Object.fromEntries(statuses.map((st) => [st, t(`c.status.${st}`)])),
+              };
+
+              return <MatrixStudio papers={matrixPapers} rows={matrixRowsRecord} matchedPaths={matrixMatchedPaths} labels={studioLabels} />;
+            })()}
         </div>
-      </div>
+      </DiscoveryShell>
     </div>
   );
 }

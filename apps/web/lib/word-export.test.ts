@@ -44,6 +44,21 @@ describe("matrixWordSpec", () => {
     expect(spec.tables[1]!.rows[1]).toContain("⚠ chưa kiểm chứng");
     expect(spec.tables[1]!.note).toContain("bộ lọc: q=trust");
   });
+
+  it("supports dynamic columns matching Matrix Studio presets", () => {
+    const custom = matrixWordSpec(
+      [{ citation: "Tran (2023)", title: "A paper", gapType: "empirical", row: m.get("p1")! }],
+      when,
+      "q=trust",
+      "",
+      "vi",
+      ["paper", "constructs", "gap"],
+    );
+    expect(custom.tables[0]!.columns).toEqual(["Nguồn", "Mô hình biến", "Loại Gap"]);
+    expect(custom.tables[0]!.rows[0]![1]).toContain("IV: Trust");
+    expect(custom.tables[0]!.rows[0]![1]).toContain("DV: Loyalty");
+    expect(custom.tables[0]!.rows[0]![2]).toBe("thực nghiệm");
+  });
 });
 
 describe("apaDocument", () => {
