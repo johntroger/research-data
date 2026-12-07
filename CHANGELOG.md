@@ -2,6 +2,12 @@
 
 > Tách từ `PROJECT_PLAN.md` (Mục 0) ở bước 0.9. Phiên bản mới nhất ở trên cùng.
 
+### Version 3.9.121 (so với 3.9.120)
+
+| # | Thay đổi | Lý do |
+| :--- | :--- | :--- |
+| 1 | Thêm **Giai đoạn 3f** trong `PROJECT_PLAN.md` và cập nhật Mục 8.7–8.8 trong `docs/ux-spec.md` (4 bước `E.1`–`E.4`): nâng cấp `/map` thành **Evidence Map & Nomological Gap Studio** (giữ trục 41 khái niệm chuẩn với công tắc gộp chiều con & hiện khái niệm chưa có bài; Heatmap `2D sticky` + thẻ mobile; bấm ô mở Ngăn soi chi tiết tại chỗ kèm Forest plot `r` Fisher's *z*, bảng `β` có `model_covariates`, Cohen's *d* mô tả từ `condition_cells`; Đồ thị Mạng Định danh SVG phân tầng + Bàn phát hiện khoảng trống/problematization; xuất CSV `metafor`/`metaSEM` & JASP) | Chủ dự án chốt phương án nâng cấp toàn diện `/map` ngày 07/12/2026 sau khảo sát bản live và mã nguồn |
+
 ### Version 3.9.120 (so với 3.9.119)
 
 | # | Thay đổi | Lý do |

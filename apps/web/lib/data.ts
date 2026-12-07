@@ -2,6 +2,11 @@
  * Server-side data access through Supabase's REST API with the public (anon) key,
  * so the web sees exactly what visitors are allowed to see (RLS: no hidden fields, no runs).
  */
+import {
+  buildEvidenceStudio,
+  type PaperGapRecord,
+  type StudioCorrelationInput,
+} from "./evidence-map";
 import type { Badge } from "@research-data/schema";
 import {
   buildConceptDossier,
@@ -43,6 +48,7 @@ export interface Paper {
   pages?: string | null;
   paper_type?: string | null;
   gap_type?: string | null;
+  problematization_hint?: string | null;
   journal_quartile?: string | null;
   abs_rating?: string | null;
   abdc_rating?: string | null;
@@ -121,7 +127,7 @@ async function fetchRest<T>(pathAndQuery: string): Promise<T> {
 }
 
 const PAPER_COLUMNS =
-  "id,doi,title,pdf_path,page_count,oa_status,license_source,authors,year,journal,volume,issue,pages,paper_type,gap_type,journal_quartile,abs_rating,abdc_rating,retraction_status,file_hash,oa_url,oa_license";
+  "id,doi,title,pdf_path,page_count,oa_status,license_source,authors,year,journal,volume,issue,pages,paper_type,gap_type,problematization_hint,journal_quartile,abs_rating,abdc_rating,retraction_status,file_hash,oa_url,oa_license";
 
 export function listPapers(): Promise<Paper[]> {
   return restAll<Paper>(`papers?select=${PAPER_COLUMNS}&order=created_at.desc,id`);
@@ -787,3 +793,110 @@ export async function listConcepts(): Promise<Concept[]> {
   );
   return rows.map((r) => ({ id: r.id, canonical_name: r.canonical_name, aliases: r.construct_aliases.map((a) => a.alias) }));
 }
+
+/** Loads all datasets needed by the Evidence Map & Nomological Gap Studio (step E.1). */
+export async function listMapStudioData(): Promise<{
+  concepts: ConceptDetail[];
+  paths: PathRow[];
+  correlations: StudioCorrelationInput[];
+  conditionCells: (ConceptConditionRow & { dvConstructId: string | null })[];
+  paperGaps: PaperGapRecord[];
+}> {
+  const [concepts, paths, matrices, conditionCells, papers, statementFields] = await Promise.all([
+    listConceptDetails(),
+    listPathRows(),
+    restAll<{
+      id: string;
+      paper_id: string;
+      study_id: string;
+      source_table: string;
+      correlation_type: string;
+      n: number | null;
+      variables: { name: string; construct_id?: string | null }[];
+      studies: { study_label: string } | null;
+      evidence: { printed_page: string | null; pdf_page_index: number } | null;
+    }>("correlation_matrices?select=id,paper_id,study_id,source_table,correlation_type,n,variables,studies(study_label),evidence(printed_page,pdf_page_index)&order=paper_id,natural_key"),
+    listConceptConditionCells(),
+    listPapers(),
+    restAll<{ paper_id: string; natural_key: string; value: unknown }>(
+      "extracted_fields?select=paper_id,natural_key,value&or=(natural_key.like.future_direction:*,natural_key.like.limitation:*)&order=paper_id,natural_key",
+    ).catch(() => []),
+  ]);
+
+  const cellsByMatrix = new Map<string, { i: number; j: number; r: number }[]>();
+  if (matrices.length > 0) {
+    const cells = await restAll<{ matrix_id: string; i: number; j: number; r: number }>(
+      "matrix_cells?select=matrix_id,i,j,r&order=matrix_id,i,j",
+    );
+    for (const c of cells) {
+      cellsByMatrix.set(c.matrix_id, [...(cellsByMatrix.get(c.matrix_id) ?? []), { i: c.i, j: c.j, r: c.r }]);
+    }
+  }
+
+  const paperInfoById = new Map(
+    papers.map((p) => {
+      const names = (p.authors ?? []).map((a) => (a.family ?? a.given ?? "").trim()).filter(Boolean);
+      const who = names.length === 0 ? null : names.length === 1 ? names[0]! : names.length === 2 ? `${names[0]} & ${names[1]}` : `${names[0]} et al.`;
+      const citation = who ? (p.year ? `${who} (${p.year})` : who) : paperLabel(p);
+      return [p.id, { citation, year: p.year, gapType: p.gap_type ?? null, problematizationHint: p.problematization_hint ?? null }];
+    }),
+  );
+
+  const correlations: StudioCorrelationInput[] = matrices.map((m) => ({
+    id: m.id,
+    paper_id: m.paper_id,
+    study_id: m.study_id,
+    source_table: m.source_table,
+    correlation_type: m.correlation_type,
+    n: m.n,
+    variables: m.variables ?? [],
+    cells: cellsByMatrix.get(m.id) ?? [],
+    printed_page: m.evidence?.printed_page ?? null,
+    pdf_page_index: m.evidence?.pdf_page_index ?? null,
+    paperLabel: paperInfoById.get(m.paper_id)?.citation ?? m.paper_id,
+    studyLabel: m.studies?.study_label ?? "Study 1",
+  }));
+
+  const futureByPaper = new Map<string, string[]>();
+  const limByPaper = new Map<string, string[]>();
+  for (const sf of statementFields) {
+    const text =
+      typeof sf.value === "string"
+        ? sf.value
+        : sf.value && typeof sf.value === "object" && "statement" in sf.value && typeof (sf.value as { statement?: unknown }).statement === "string"
+          ? (sf.value as { statement: string }).statement
+          : null;
+    if (!text) continue;
+    if (sf.natural_key.startsWith("future_direction:")) {
+      futureByPaper.set(sf.paper_id, [...(futureByPaper.get(sf.paper_id) ?? []), text]);
+    } else if (sf.natural_key.startsWith("limitation:")) {
+      limByPaper.set(sf.paper_id, [...(limByPaper.get(sf.paper_id) ?? []), text]);
+    }
+  }
+
+  const constructsByPaper = new Map<string, Set<string>>();
+  for (const r of paths) {
+    const set = constructsByPaper.get(r.paper_id) ?? new Set<string>();
+    if (r.iv_construct_id) set.add(r.iv_construct_id);
+    if (r.dv_construct_id) set.add(r.dv_construct_id);
+    constructsByPaper.set(r.paper_id, set);
+  }
+
+  const paperGaps: PaperGapRecord[] = papers.map((p) => {
+    const info = paperInfoById.get(p.id)!;
+    return {
+      paperId: p.id,
+      citation: info.citation,
+      year: info.year,
+      gapType: info.gapType,
+      problematizationHint: info.problematizationHint,
+      futureDirections: futureByPaper.get(p.id) ?? [],
+      limitations: limByPaper.get(p.id) ?? [],
+      constructIds: [...(constructsByPaper.get(p.id) ?? [])],
+    };
+  });
+
+  return { concepts, paths, correlations, conditionCells, paperGaps };
+}
+
+export { buildEvidenceStudio };

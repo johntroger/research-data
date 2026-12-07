@@ -166,6 +166,9 @@ export default async function ConceptDossierPage({
           <Link href={discoverHref} className="export-chip">
             {t("dossier.openDiscover")}
           </Link>
+          <Link href={`/map?focus=${encodeURIComponent(c.id)}`} className="export-chip" data-testid="dossier-open-map">
+            {t("map.link.openMap")}
+          </Link>
         </div>
       </div>
 

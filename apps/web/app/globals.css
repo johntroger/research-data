@@ -4581,3 +4581,685 @@ a.anatomy-pill:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Evidence Map & Nomological Gap Studio (Giai đoạn 3f, E.2) ─────────────── */
+.map-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.map-studio-head h1 {
+  margin-bottom: 4px;
+}
+
+.map-studio-subtitle {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.map-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.map-kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: var(--shadow-xs);
+}
+
+.map-kpi-val {
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.map-kpi-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.map-toolbar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.map-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.map-search-input {
+  min-width: 210px;
+  flex: 1 1 210px;
+}
+
+.map-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.map-select-group select {
+  font-size: 13px;
+  padding: 5px 8px;
+}
+
+.map-toggles-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+
+.map-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--surface-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+}
+
+.map-swatch-ok { background: hsl(130 52% 83%); }
+.map-swatch-mix { background: hsl(65 52% 83%); }
+.map-swatch-bad { background: hsl(0 52% 83%); }
+.map-swatch-unv { background: #fffdf5; border-style: dashed; }
+.map-swatch-gap { background: var(--bg); }
+.map-swatch-self {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--surface-subtle),
+    var(--surface-subtle) 3px,
+    var(--border) 3px,
+    var(--border) 4px
+  );
+}
+
+.map-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.map-workspace.has-inspector {
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 420px);
+}
+
+.map-canvas-pane {
+  min-width: 0;
+}
+
+.map-grid-scroll {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 76dvh;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.map-grid-v2 {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+}
+
+.map-grid-v2 thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-strong);
+  height: 128px;
+  vertical-align: bottom;
+  padding: 6px 4px;
+}
+
+.map-grid-v2 thead th.corner {
+  left: 0;
+  z-index: 6;
+  vertical-align: middle;
+  min-width: 210px;
+  max-width: 250px;
+  box-shadow: 2px 1px 0 var(--border);
+}
+
+.map-grid-v2 th[scope="row"] {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--surface);
+  min-width: 210px;
+  max-width: 250px;
+  white-space: normal;
+  box-shadow: 2px 0 0 var(--border);
+  padding: 6px 10px;
+}
+
+.map-row-link {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.map-row-link:hover .map-row-name {
+  color: var(--accent);
+}
+
+.map-row-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.vlabel-angled {
+  display: inline-block;
+  width: 28px;
+  height: 112px;
+  position: relative;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.vlabel-angled span {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: rotate(-45deg);
+  transform-origin: bottom left;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.vlabel-angled:hover span {
+  color: var(--accent);
+}
+
+.map-grid-v2 td {
+  min-width: 68px;
+  padding: 3px;
+}
+
+.map-grid-v2 td.unverified-cell {
+  background: #fffdf5;
+}
+
+.map-grid-v2 td.self-pair {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--surface-subtle),
+    var(--surface-subtle) 4px,
+    var(--bg) 4px,
+    var(--bg) 8px
+  );
+  color: var(--muted);
+}
+
+.map-grid-v2 td.selected-cell {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.map-cell-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 3px;
+  border-radius: 4px;
+  line-height: 1.2;
+}
+
+.map-cell-btn:hover {
+  background: rgb(0 0 0 / 5%);
+}
+
+.map-cell-flags {
+  display: inline-flex;
+  gap: 3px;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.map-cell-flags abbr {
+  text-decoration: none;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 65%);
+  border: 1px solid var(--border);
+}
+
+/* Pair Inspector */
+.map-inspector {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 16px;
+  max-height: 82dvh;
+  overflow-y: auto;
+}
+
+.map-inspector-empty {
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.map-inspector-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.map-inspector-pair {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.map-inspector-meta {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+}
+
+.map-inspector-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-inspector-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn);
+  font-size: 12.5px;
+}
+
+.map-inspector-section {
+  border-top: 1px solid var(--surface-subtle);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-inspector-section h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.map-inspector-section h4 {
+  margin: 4px 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.map-inspector-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.map-forest-svg {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--surface-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.map-inspector-table-wrap {
+  overflow-x: auto;
+}
+
+.map-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-mini-table th,
+.map-mini-table td {
+  border-bottom: 1px solid var(--surface-subtle);
+  padding: 5px 6px;
+  text-align: left;
+}
+
+.map-path-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-path-item {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-path-top,
+.map-path-stats,
+.map-path-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+}
+
+.map-path-cov {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.map-context-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.map-context-chip {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.btn-inline {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.map-mobile-view {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .map-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .map-workspace.has-inspector {
+    grid-template-columns: 1fr;
+  }
+  .map-inspector {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .map-grid-scroll {
+    display: none;
+  }
+  .map-mobile-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .map-mobile-pickers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .map-mobile-pickers label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .map-mobile-cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .map-mobile-card {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font: inherit;
+    cursor: pointer;
+  }
+  .map-mobile-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .map-mobile-pair {
+    font-weight: 600;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+  .map-mobile-meta {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+}
+
+/* ── Nomological Network & Gap Studio (Giai đoạn 3f, E.3) ─────────────────── */
+.map-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.map-csv-all-btn {
+  margin-left: auto;
+}
+
+.map-view-tabs .tab.active,
+.map-gap-tabs .tab.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 600;
+}
+
+.map-network-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.map-network-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.map-network-scroll {
+  overflow-x: auto;
+}
+
+.map-network-svg {
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  display: block;
+}
+
+.map-net-edge {
+  cursor: pointer;
+}
+
+.map-net-edge:hover path {
+  stroke-opacity: 1;
+}
+
+.map-net-node {
+  cursor: pointer;
+}
+
+.map-gap-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.map-gap-disclaimer {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.map-gap-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.map-gap-list,
+.map-prob-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.map-gap-card,
+.map-prob-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-xs);
+}
+
+.map-gap-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-gap-rationale,
+.map-prob-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.map-prob-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.map-prob-section h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.map-prob-future {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}

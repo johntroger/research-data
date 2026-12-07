@@ -734,6 +734,17 @@ export async function DiscoveryWorkspace({
                         <a href={`/export/csv?${queryToSearch(relQuery)}`} download className="export-chip" data-testid="export-csv">
                           {t("result.export.csv")}
                         </a>
+                        {(() => {
+                          const matched = matchedConcepts(relQuery, concepts);
+                          const ivId = matched.find((m) => m.term === relQuery.a)?.concepts[0]?.id;
+                          const dvId = matched.find((m) => m.term === relQuery.b)?.concepts[0]?.id;
+                          const mapHref = ivId && dvId ? `/map?iv=${encodeURIComponent(ivId)}&dv=${encodeURIComponent(dvId)}` : ivId || dvId ? `/map?focus=${encodeURIComponent((ivId ?? dvId)!)}` : "/map";
+                          return (
+                            <Link href={mapHref} className="export-chip" data-testid="discover-open-map">
+                              {t("map.link.openMap")}
+                            </Link>
+                          );
+                        })()}
                         <PermalinkButton path={`/?${queryToSearch(relQuery)}${release ? `&v=${encodeURIComponent(release.id)}` : ""}`} testId="permalink" />
                       </div>
                       {forest && <ForestPlot forest={forest} t={t} />}

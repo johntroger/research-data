@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildForest, forestRange, FOREST_MIN_STUDIES } from "./forest";
+import {
+  buildCorrelationForest,
+  buildExperimentalEffects,
+  buildForest,
+  computeCohensD,
+  fisherZInterval,
+  forestRange,
+  FOREST_MIN_STUDIES,
+} from "./forest";
 import type { PathRow } from "./relations";
 
 let n = 0;
@@ -61,5 +69,66 @@ describe("forestRange", () => {
     const wide = forestRange([{ id: "a", label: "a", estimate: 1, low: -1.2, high: 2.4, fromSe: false }]);
     expect(wide.min).toBe(-wide.max);
     expect(wide.max).toBeGreaterThanOrEqual(2.4);
+  });
+});
+
+describe("fisherZInterval", () => {
+  it("computes Fisher's z, vi_z = 1/(n-3), and 95% CI back-transformed via tanh", () => {
+    const res = fisherZInterval(0.5, 103)!;
+    expect(res.viZ).toBeCloseTo(0.01, 6);
+    expect(res.seZ).toBeCloseTo(0.1, 6);
+    expect(res.z).toBeCloseTo(Math.atanh(0.5), 6);
+    expect(res.low).toBeGreaterThan(0.3);
+    expect(res.high).toBeLessThan(0.7);
+  });
+
+  it("returns null when n <= 3 or |r| >= 1", () => {
+    expect(fisherZInterval(0.4, 3)).toBeNull();
+    expect(fisherZInterval(1, 100)).toBeNull();
+    expect(fisherZInterval(-1, 100)).toBeNull();
+  });
+});
+
+describe("buildCorrelationForest", () => {
+  const corr = (idx: number, r: number, n: number | null) => ({
+    id: `c${idx}`,
+    paperId: `p${idx}`,
+    studyId: `s${idx}`,
+    label: `Author${idx} (2023), Study 1`,
+    citekey: `author${idx}`,
+    studyLabel: "Study 1",
+    r,
+    n,
+    correlationType: "pearson",
+    sourceTable: "Table 3",
+    printedPage: "12",
+    pdfPageIndex: 11,
+  });
+
+  it("marks drawable=true only when at least 4 distinct studies have valid r and n", () => {
+    const f3 = buildCorrelationForest([corr(1, 0.2, 200), corr(2, 0.3, 150), corr(3, 0.4, 180), corr(4, 0.5, null)]);
+    expect(f3.points).toHaveLength(3);
+    expect(f3.studies).toBe(3);
+    expect(f3.drawable).toBe(false);
+
+    const f4 = buildCorrelationForest([corr(1, 0.4, 200), corr(2, 0.1, 150), corr(3, 0.3, 180), corr(4, 0.2, 250)]);
+    expect(f4.studies).toBe(4);
+    expect(f4.drawable).toBe(true);
+    expect(f4.points.map((p) => p.r)).toEqual([0.1, 0.2, 0.3, 0.4]);
+  });
+});
+
+describe("computeCohensD & buildExperimentalEffects", () => {
+  it("computes pooled-SD Cohen's d and 95% CI from two experimental condition cells", () => {
+    const g1 = { id: "1", paperId: "p1", studyId: "s1", conditionLabel: "Disclosure", dvLabel: "Trust", mean: 5.5, sd: 1.0, n: 50, printedPage: "8", pdfPageIndex: 7 };
+    const g0 = { id: "2", paperId: "p1", studyId: "s1", conditionLabel: "Control", dvLabel: "Trust", mean: 4.5, sd: 1.0, n: 50, printedPage: "8", pdfPageIndex: 7 };
+    const res = computeCohensD(g1, g0)!;
+    expect(res.d).toBeCloseTo(1.0, 6);
+    expect(res.ciLow).toBeLessThan(1.0);
+    expect(res.ciHigh).toBeGreaterThan(1.0);
+
+    const contrasts = buildExperimentalEffects([g0, g1]);
+    expect(contrasts).toHaveLength(1);
+    expect(contrasts[0]!.groupB).toBe("Control");
   });
 });

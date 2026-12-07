@@ -182,20 +182,21 @@ Chiều tác động:      ＋ Dương 4    － Âm 27    ∅ Không có ý ngh�
 * Bài sử dụng theo vai trò (`mentioned` → `extended`); khái niệm thường đi cùng; bối cảnh phổ biến; xu hướng theo năm.
 
 ### 8.7. Evidence Map
-* Nhập cặp quan hệ (VD: `Perceived Risk` → `Purchase Intention`), tự gộp tên gọi khác qua lớp khái niệm chuẩn.
-* **Forest plot chỉ dùng r từ ma trận tương quan** (kèm CI tính từ n), kích thước điểm theo n.
-* Kết quả β / b / OR / d hiển thị trong **bảng riêng theo `estimate_type`**, không vẽ chung trục với r; ghi kèm `model_covariates`.
-* Phân nhóm theo bối cảnh với ghi chú bắt buộc: **"So sánh mô tả, không phải kiểm định moderator"**.
-* Nhãn "kết quả không nhất quán" chỉ dùng khi CI không chồng lấn hoặc khác chiều tác động.
-* Cảnh báo: "Không có ý nghĩa thống kê ≠ không có tác động; xem n và CI."
-* **Funnel plot** và cảnh báo thiên lệch xuất bản khi có đủ ≥ 10 study cho cặp quan hệ.
-* Bài thực nghiệm: d được tính từ `condition_cells` (M, SD, n) và hiển thị trong một forest plot riêng.
-* Xuất ma trận tương quan và dữ liệu effect size ra CSV / định dạng dùng được cho R (`metafor`, `metaSEM`) và JASP.
+> **Tình trạng (bước P5.4, 25/10/2026; nâng cấp E.1–E.4 chốt 07/12/2026):** đã làm lưới tĩnh `/map` ở P5.4. Đang nâng cấp theo **Giai đoạn 3f (`E.1`–`E.4`)** thành **Evidence Map & Nomological Gap Studio**:
+* Trục chuẩn giữ **41 khái niệm chuẩn**, có bộ lọc 4 miền cho IV/DV, chọn lớp bằng chứng (trực tiếp / trung gian / điều tiết / tất cả / tương quan `r`), công tắc gộp chiều thành phần vào khái niệm bậc cao (`parent_construct_id`), công tắc hiện cả khái niệm chưa có bài, `2D sticky` cho cả `thead` và cột đầu, giao diện thẻ chọn cặp trên mobile (`< 768px`), ô tự giao `X → X` tách riêng khỏi khoảng trống.
+* Bấm vào ô hoặc cạnh mạng mở **Ngăn soi cặp quan hệ tại chỗ** ngay bên phải `/map` (đồng bộ URL `?iv=&dv=`, giữ nút mở sang `/` và `/matrix`):
+  * **Forest plot chỉ dùng `r` từ ma trận tương quan** (kèm CI 95% tính qua Fisher's *z* từ `n`), kích thước điểm theo `n`, không gộp pooled estimate.
+  * Kết quả `β` / `b` / `OR` / `d` hiển thị trong **bảng riêng theo `estimate_type`**, không vẽ chung trục với `r`; ghi kèm `model_covariates`.
+  * Bài thực nghiệm: `d` mô tả được tính từ các cặp `condition_cells` (`M, SD, n`) và hiển thị trong khung riêng.
+  * Phân nhóm theo bối cảnh với ghi chú bắt buộc: **"So sánh mô tả, không phải kiểm định moderator"**.
+  * Cảnh báo: "Không có ý nghĩa thống kê ≠ không có tác động; xem n và CI."
+  * **Funnel plot** và cảnh báo thiên lệch xuất bản khi có đủ ≥ 10 study cho cặp quan hệ.
+* Xuất cặp tương quan `r` và thống kê kích thước hiệu ứng ra **CSV chuẩn dùng cho R (`metafor`, `metaSEM`) và JASP** (kèm `fisher_z`, `vi_z`, `citekey`, `printed_page`, `release_id`).
 
 ### 8.8. Mạng quan hệ & Heatmap khoảng trống
-* Đồ thị nomological network; cạnh tô màu theo độ mạnh và tính nhất quán của bằng chứng.
-* Heatmap khái niệm × khái niệm: ô trống / ít bằng chứng là gợi ý *gap-spotting*.
-* Kèm gợi ý *problematization*: các giả định nền mà nhiều bài cùng chấp nhận (từ trường `problematization_hint`).
+* **Đồ thị Nomological Network (SVG thuần):** sơ đồ luồng phân tầng theo vai trò học thuật (*Tiền tố → Trung gian → Hệ quả*, kèm nhánh điều tiết và chế độ tâm điểm 1–2 bước); cạnh tô màu theo độ mạnh và tính nhất quán của bằng chứng.
+* **Bàn Phát hiện Khoảng trống (*Gap-spotting*):** tự động liệt kê (1) cặp đồng hiện / đã có tương quan `r` nhưng chưa kiểm định đường dẫn, (2) cặp kết quả mâu thuẫn (`✓` lẫn `✗`), (3) cặp thiếu cơ chế trung gian/điều tiết.
+* Kèm gợi ý *problematization*: tổng hợp `gap_type`, `future_directions` và `problematization_hint` của các bài liên quan kèm link mở PDF.
 
 ### 8.9. Trang "Giới thiệu & cách đọc dữ liệu"
 

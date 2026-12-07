@@ -67,3 +67,199 @@ export function forestRange(points: ForestPoint[]): { min: number; max: number }
   const pad = Math.ceil(extent * 10 * 1.05) / 10;
   return { min: -pad, max: pad };
 }
+
+// ── Correlation Forest (Fisher's z) & Experimental Cohen's d (Mục 8.7, bước E.1) ──
+
+export interface FisherZResult {
+  z: number;
+  seZ: number;
+  viZ: number;
+  low: number;
+  high: number;
+}
+
+/**
+ * Computes Fisher's z, its sampling variance vi_z = 1 / (n - 3), and the 95% confidence interval
+ * back-transformed to r via tanh. Returns null when n <= 3 or |r| >= 1.
+ */
+export function fisherZInterval(r: number, n: number): FisherZResult | null {
+  if (!Number.isFinite(r) || !Number.isInteger(n) || n <= 3 || Math.abs(r) >= 1) return null;
+  const z = Math.atanh(r);
+  const seZ = 1 / Math.sqrt(n - 3);
+  const viZ = 1 / (n - 3);
+  const low = Math.tanh(z - 1.96 * seZ);
+  const high = Math.tanh(z + 1.96 * seZ);
+  return { z, seZ, viZ, low, high };
+}
+
+export interface CorrelationForestInput {
+  id: string;
+  paperId: string;
+  studyId: string;
+  label: string;
+  citekey: string | null;
+  studyLabel: string;
+  r: number;
+  n: number | null;
+  correlationType: string;
+  sourceTable: string;
+  printedPage: string | null;
+  pdfPageIndex: number | null;
+}
+
+export interface CorrelationForestPoint {
+  id: string;
+  paperId: string;
+  studyId: string;
+  label: string;
+  citekey: string | null;
+  studyLabel: string;
+  r: number;
+  n: number;
+  z: number;
+  viZ: number;
+  low: number;
+  high: number;
+  correlationType: string;
+  sourceTable: string;
+  printedPage: string | null;
+  pdfPageIndex: number | null;
+}
+
+export interface CorrelationForest {
+  points: CorrelationForestPoint[];
+  studies: number;
+  /** True only when at least FOREST_MIN_STUDIES distinct studies contribute valid r + n. */
+  drawable: boolean;
+}
+
+/** Builds a correlation-only forest dataset (Mục 8.7) using Fisher's z CIs; never pools across studies. */
+export function buildCorrelationForest(rows: CorrelationForestInput[]): CorrelationForest {
+  const points: CorrelationForestPoint[] = [];
+  for (const row of rows) {
+    if (row.n === null) continue;
+    const fz = fisherZInterval(row.r, row.n);
+    if (!fz) continue;
+    points.push({
+      id: row.id,
+      paperId: row.paperId,
+      studyId: row.studyId,
+      label: row.label,
+      citekey: row.citekey,
+      studyLabel: row.studyLabel,
+      r: row.r,
+      n: row.n,
+      z: fz.z,
+      viZ: fz.viZ,
+      low: fz.low,
+      high: fz.high,
+      correlationType: row.correlationType,
+      sourceTable: row.sourceTable,
+      printedPage: row.printedPage,
+      pdfPageIndex: row.pdfPageIndex,
+    });
+  }
+  points.sort((a, b) => a.r - b.r || a.label.localeCompare(b.label));
+  const studies = new Set(points.map((p) => p.studyId)).size;
+  return { points, studies, drawable: studies >= FOREST_MIN_STUDIES };
+}
+
+export interface ConditionGroupInput {
+  id: string;
+  paperId: string;
+  studyId: string;
+  conditionLabel: string;
+  dvLabel: string;
+  mean: number | null;
+  sd: number | null;
+  n: number | null;
+  printedPage: string | null;
+  pdfPageIndex: number | null;
+}
+
+export interface CohensDResult {
+  paperId: string;
+  studyId: string;
+  dvLabel: string;
+  groupA: string;
+  groupB: string;
+  nA: number;
+  nB: number;
+  meanA: number;
+  meanB: number;
+  d: number;
+  se: number;
+  ciLow: number;
+  ciHigh: number;
+  printedPage: string | null;
+  pdfPageIndex: number | null;
+}
+
+/**
+ * Computes descriptive Cohen's d and its approximate 95% CI from two experimental condition cells
+ * (groupA minus groupB, pooled SD). Returns null when sample sizes or SDs are missing/invalid.
+ */
+export function computeCohensD(groupA: ConditionGroupInput, groupB: ConditionGroupInput): CohensDResult | null {
+  if (
+    groupA.mean === null ||
+    groupB.mean === null ||
+    groupA.sd === null ||
+    groupB.sd === null ||
+    groupA.n === null ||
+    groupB.n === null ||
+    groupA.n < 2 ||
+    groupB.n < 2 ||
+    groupA.sd < 0 ||
+    groupB.sd < 0
+  ) {
+    return null;
+  }
+  const df = groupA.n + groupB.n - 2;
+  if (df <= 0) return null;
+  const sp = Math.sqrt(((groupA.n - 1) * groupA.sd * groupA.sd + (groupB.n - 1) * groupB.sd * groupB.sd) / df);
+  if (!Number.isFinite(sp) || sp <= 0) return null;
+  const d = (groupA.mean - groupB.mean) / sp;
+  const se = Math.sqrt((groupA.n + groupB.n) / (groupA.n * groupB.n) + (d * d) / (2 * (groupA.n + groupB.n)));
+  return {
+    paperId: groupA.paperId,
+    studyId: groupA.studyId,
+    dvLabel: groupA.dvLabel,
+    groupA: groupA.conditionLabel,
+    groupB: groupB.conditionLabel,
+    nA: groupA.n,
+    nB: groupB.n,
+    meanA: groupA.mean,
+    meanB: groupB.mean,
+    d,
+    se,
+    ciLow: d - 1.96 * se,
+    ciHigh: d + 1.96 * se,
+    printedPage: groupA.printedPage ?? groupB.printedPage,
+    pdfPageIndex: groupA.pdfPageIndex ?? groupB.pdfPageIndex,
+  };
+}
+
+/**
+ * Builds descriptive pairwise Cohen's d contrasts within each study and DV (highest-mean condition
+ * minus control/lowest-mean condition) for experimental cells that report M, SD, and n.
+ */
+export function buildExperimentalEffects(cells: ConditionGroupInput[]): CohensDResult[] {
+  const byStudyDv = new Map<string, ConditionGroupInput[]>();
+  for (const c of cells) {
+    if (c.mean === null || c.sd === null || c.n === null || c.n < 2) continue;
+    const key = `${c.paperId}\u0000${c.studyId}\u0000${c.dvLabel.trim().toLowerCase()}`;
+    byStudyDv.set(key, [...(byStudyDv.get(key) ?? []), c]);
+  }
+  const results: CohensDResult[] = [];
+  for (const group of byStudyDv.values()) {
+    if (group.length < 2) continue;
+    const sorted = [...group].sort((a, b) => (b.mean ?? 0) - (a.mean ?? 0));
+    const control = group.find((c) => /control|baseline|absent|no\b/i.test(c.conditionLabel));
+    const low = control ?? sorted[sorted.length - 1]!;
+    const high = sorted.find((c) => c.id !== low.id) ?? sorted[0]!;
+    if (high.id === low.id) continue;
+    const res = computeCohensD(high, low);
+    if (res) results.push(res);
+  }
+  return results.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+}
