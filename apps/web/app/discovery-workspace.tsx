@@ -9,6 +9,7 @@ import { CopyButton } from "@/app/library/copy-button";
 import { MarkedBar, MarkedToggle } from "@/app/marked-list";
 import { MatrixStudio, type MatrixStudioLabels } from "@/app/matrix/matrix-studio";
 import { PermalinkButton } from "@/app/permalink-button";
+import { filterScalesByRelation } from "@/lib/concepts";
 import { apaReference } from "@/lib/apa";
 import { describeCorpus } from "@/lib/corpus";
 import {
@@ -380,7 +381,8 @@ export async function DiscoveryWorkspace({
   const corpus = describeCorpus(allItems);
   const stale = staleWarning(linkedRelease, release, lang);
 
-  const scopedScales = allScales.filter((sc) => paperIds.has(sc.paperId));
+  const baseScopedScales = allScales.filter((sc) => paperIds.has(sc.paperId));
+  const scopedScales = hasQuestion(relQuery) ? filterScalesByRelation(baseScopedScales, concepts, relQuery) : baseScopedScales;
   const matrixRelationFilter = query.view === "matrix" ? filterMatrixByRelation(papers, allPaths, concepts, relQuery) : null;
   const matrixPapers = matrixRelationFilter ? matrixRelationFilter.papers : papers;
   const matrixRows = buildMatrix(
@@ -588,7 +590,7 @@ export async function DiscoveryWorkspace({
           )}
 
           {query.view === "paths" && (
-            <section data-testid="paths-view">
+            <section id="results" data-testid="paths-view">
               {!relationResult && (
                 <section data-testid="samples">
                   <div className="empty-state">
@@ -703,7 +705,7 @@ export async function DiscoveryWorkspace({
                         {t("result.empty.rest")}
                       </p>
                       <ul>
-                        {relQuery.dir !== "both" && (
+                        {!isSingleConcept(relQuery) && relQuery.dir !== "both" && (
                           <li>
                             <Link href={linkRel({ ...relQuery, dir: "both" })}>{t("result.empty.bothDirections")}</Link>
                           </li>
@@ -713,7 +715,7 @@ export async function DiscoveryWorkspace({
                             <Link href={linkRel({ ...relQuery, equiv: true })}>{t("result.empty.equiv")}</Link>
                           </li>
                         )}
-                        {relQuery.role !== "all" && (
+                        {!isSingleConcept(relQuery) && relQuery.role !== "all" && (
                           <li>
                             <Link href={linkRel({ ...relQuery, role: "all" })}>{t("result.empty.allRoles")}</Link>
                           </li>
@@ -781,7 +783,7 @@ export async function DiscoveryWorkspace({
           )}
 
           {query.view === "scales" && (
-            <section data-testid="scales-view">
+            <section id="results" data-testid="scales-view">
               <div className="library-toolbar">
                 <p className="library-total">{t("discovery.scales.preview", { n: scopedScales.length, papers: papers.length })}</p>
               </div>
@@ -817,7 +819,15 @@ export async function DiscoveryWorkspace({
                               </div>
                               {sc.canonicalName && sc.canonicalName !== sc.constructOriginal && (
                                 <div className="muted">
-                                  <Link href={buildDiscoveryUrl(basePath, { ...query, view: "scales", q: sc.canonicalName }, relState)}>{sc.canonicalName}</Link>
+                                  <Link
+                                    href={
+                                      sc.canonicalConstructId
+                                        ? `/concepts/${sc.canonicalConstructId}`
+                                        : buildDiscoveryUrl(basePath, { ...query, view: "scales", q: sc.canonicalName }, relState)
+                                    }
+                                  >
+                                    {sc.canonicalName}
+                                  </Link>
                                 </div>
                               )}
                               {sc.definition && (

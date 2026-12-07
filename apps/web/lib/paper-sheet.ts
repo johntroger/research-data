@@ -87,6 +87,7 @@ export interface SheetMeasure {
   studyLabel: string;
   naturalKey: string;
   constructOriginal: string;
+  canonicalConstructId?: string | null;
   canonicalName: string | null;
   definition: string | null;
   scaleSource: string | null;
@@ -147,6 +148,7 @@ export interface MeasureInput {
   study_id: string;
   natural_key: string;
   construct_label_original: string;
+  canonical_construct_id?: string | null;
   canonical_name: string | null;
   definition: string | null;
   scale_source: string | null;
@@ -413,6 +415,7 @@ export function buildSheet(
       studyLabel: studyLabelMap.get(m.study_id) ?? "Study",
       naturalKey: m.natural_key,
       constructOriginal: m.construct_label_original,
+      canonicalConstructId: m.canonical_construct_id ?? null,
       canonicalName: m.canonical_name,
       definition: m.definition ? cleanQuote(m.definition) : null,
       scaleSource: m.scale_source ? cleanQuote(m.scale_source) : null,

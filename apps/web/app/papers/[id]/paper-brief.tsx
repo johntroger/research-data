@@ -630,7 +630,13 @@ export function PaperBrief({
                       <div className="measure-card-title">
                         <strong>{m.constructOriginal}</strong>
                         {m.canonicalName && m.canonicalName.toLowerCase() !== m.constructOriginal.toLowerCase() && (
-                          <div className="muted brief-subtext">{m.canonicalName}</div>
+                          <div className="muted brief-subtext">
+                            {m.canonicalConstructId ? (
+                              <Link href={`/concepts/${m.canonicalConstructId}`}>{m.canonicalName}</Link>
+                            ) : (
+                              m.canonicalName
+                            )}
+                          </div>
                         )}
                         {sheet.studies.length > 1 && <div className="muted brief-subtext">{m.studyLabel}</div>}
                       </div>

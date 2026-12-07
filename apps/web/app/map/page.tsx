@@ -45,7 +45,9 @@ export default async function EvidenceMapPage() {
                 </th>
                 {map.cols.map((c) => (
                   <th key={c.id} scope="col">
-                    <span className="vlabel">{c.canonical_name}</span>
+                    <Link href={`/concepts/${c.id}`} className="vlabel">
+                      {c.canonical_name}
+                    </Link>
                   </th>
                 ))}
               </tr>
@@ -53,12 +55,14 @@ export default async function EvidenceMapPage() {
             <tbody>
               {map.rows.map((r) => (
                 <tr key={r.id}>
-                  <th scope="row">{r.canonical_name}</th>
+                  <th scope="row">
+                    <Link href={`/concepts/${r.id}`}>{r.canonical_name}</Link>
+                  </th>
                   {map.cols.map((c) => {
                     const cell = map.cells.get(cellKey(r.id, c.id));
                     if (!cell) return <td key={c.id} className="empty" aria-label={t("map.emptyCell", { iv: r.canonical_name, dv: c.canonical_name })} />;
                     const share = supportShare(cell);
-                    const href = `/?${queryToSearch({ ...DEFAULT_QUERY, a: r.canonical_name, b: c.canonical_name })}`;
+                    const href = `/?${queryToSearch({ ...DEFAULT_QUERY, a: r.canonical_name, b: c.canonical_name })}#results`;
                     return (
                       <td key={c.id} style={share === null ? undefined : { background: `hsl(${Math.round(share * 120)} 55% 82%)` }} data-testid={`cell-${r.id}-${c.id}`}>
                         <Link href={href} title={t("map.cellTitle", { iv: r.canonical_name, dv: c.canonical_name, tests: tn("n.tests", cell.tests), papers: tn("n.papers", cell.papers) })}>

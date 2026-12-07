@@ -3882,3 +3882,702 @@ a.anatomy-pill:hover {
   font-weight: 600;
   color: var(--ok);
 }
+
+/* Concepts Studio (Giai đoạn 3e C.2) */
+.concepts-studio {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.concepts-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.concepts-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.concepts-kpi-val {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.concepts-kpi-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.concepts-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.concepts-tab {
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.concepts-tab:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--border);
+}
+
+.concepts-tab.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgb(30 64 175 / 22%);
+}
+
+.concepts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.concepts-search {
+  flex: 1 1 320px;
+  min-width: 220px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.concepts-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.concepts-controls select {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.concepts-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.concepts-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip {
+  font-size: 12.5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.filter-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.concepts-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.concepts-domain-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.concepts-domain-heading {
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.concepts-domain-count {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.concepts-table {
+  margin: 0;
+}
+
+.concepts-table thead th {
+  position: sticky;
+  top: 60px;
+  z-index: 5;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.concept-cell-main {
+  min-width: 280px;
+  max-width: 460px;
+}
+
+.concept-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.concept-title-link {
+  font-family: var(--font-heading);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.concept-title-link:hover {
+  text-decoration: underline;
+}
+
+.concept-vi-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.concept-def {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.5;
+  margin-top: 5px;
+}
+
+.concept-source {
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+.concept-row-child .concept-cell-main {
+  padding-left: 28px;
+}
+
+.concept-tree-branch {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.concept-row-empty {
+  opacity: 0.85;
+}
+
+.concept-pill-empty {
+  color: var(--muted);
+  background: var(--bg);
+}
+
+.concept-aliases-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.concept-used-list {
+  font-size: 12px;
+}
+
+.role-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.role-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.role-pill-iv {
+  color: #1e40af;
+  border-color: rgb(30 64 175 / 22%);
+  background: rgb(239 246 255);
+}
+
+.role-pill-med {
+  color: #7c2d12;
+  border-color: rgb(194 65 12 / 22%);
+  background: rgb(255 247 237);
+}
+
+.role-pill-mod {
+  color: #6b21a8;
+  border-color: rgb(126 34 206 / 22%);
+  background: rgb(250 245 255);
+}
+
+.role-pill-dv {
+  color: #065f46;
+  border-color: rgb(5 150 105 / 22%);
+  background: rgb(236 253 245);
+}
+
+.concept-cell-evidence {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.concept-stat-line {
+  font-size: 13.5px;
+}
+
+.concept-scale-line {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.concept-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.concept-action-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.concept-action-link:hover {
+  text-decoration: underline;
+}
+
+.concept-related-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.concepts-unmapped-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+}
+
+.concepts-unmapped-intro {
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  max-width: none;
+}
+
+@media (max-width: 900px) {
+  .concepts-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .concepts-table thead {
+    display: none;
+  }
+
+  .concepts-table,
+  .concepts-table tbody,
+  .concepts-table tr,
+  .concepts-table th,
+  .concepts-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .concepts-table tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .concepts-table th,
+  .concepts-table td {
+    padding: 5px 0;
+    border-bottom: none;
+    max-width: none;
+  }
+
+  .concept-row-child .concept-cell-main {
+    padding-left: 14px;
+    border-left: 2px solid var(--border-strong);
+  }
+
+  .concepts-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .concept-cell-evidence {
+    white-space: normal;
+  }
+}
+
+/* Construct Dossier /concepts/[id] (Giai đoạn 3e C.3) */
+.dossier-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dossier-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.dossier-back {
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.dossier-back:hover {
+  text-decoration: underline;
+}
+
+.dossier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dossier-passport {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-xs);
+}
+
+.dossier-passport h1 {
+  margin: 8px 0 4px;
+}
+
+.dossier-passport-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dossier-vi-sub {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.dossier-def {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 82ch;
+}
+
+.dossier-source {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+.dossier-meta-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-subtle);
+}
+
+.dossier-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.dossier-guardrails {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #d97706;
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dossier-guardrails h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #92400e;
+}
+
+.guardrail-warn {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #92400e;
+}
+
+.guardrail-block {
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guardrail-block ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.dossier-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dossier-section h2 {
+  margin: 0;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nomological-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.nomo-col {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nomo-col h3 {
+  margin: 0;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nomo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nomo-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.nomo-target-link {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.nomo-target-link:hover {
+  text-decoration: underline;
+}
+
+.nomo-card-counts {
+  font-size: 12.5px;
+}
+
+.nomo-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nomo-stat.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.nomo-stat.warn {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.nomo-details summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+.nomo-path-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nomo-path-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.nomo-path-stats {
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.nomo-path-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.dossier-theories {
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-subtle);
+}
+
+.dossier-theories h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.dossier-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.dossier-scale-def {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.dossier-items-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dossier-corr-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 960px) {
+  .nomological-grid {
+    grid-template-columns: 1fr;
+  }
+}

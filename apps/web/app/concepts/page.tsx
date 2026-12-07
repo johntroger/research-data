@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { summariseConcepts } from "@/lib/concepts";
-import { listConceptDetails, listPathRows } from "@/lib/data";
+import { summariseConcepts, summariseUnmappedVariables } from "@/lib/concepts";
+import { listConceptDetails, listPathRows, listScaleRows } from "@/lib/data";
 import { getT } from "@/lib/i18n-server";
-import { queryToSearch, DEFAULT_QUERY, normalise } from "@/lib/relations";
+import { label } from "@/lib/labels";
+import { ConceptsDirectory, type ConceptsDirectoryLabels } from "./concepts-directory";
 
 export const dynamic = "force-dynamic";
 
@@ -12,10 +13,57 @@ export async function generateMetadata() {
 }
 
 export default async function ConceptsPage() {
-  const { t } = await getT();
-  const [concepts, rows] = await Promise.all([listConceptDetails(), listPathRows()]);
-  const list = summariseConcepts(concepts, rows);
-  const used = list.filter((c) => c.tests > 0).length;
+  const { lang, t } = await getT();
+  const [concepts, rows, scales] = await Promise.all([listConceptDetails(), listPathRows(), listScaleRows()]);
+  const list = summariseConcepts(concepts, rows, scales);
+  const unmapped = summariseUnmappedVariables(concepts, rows, scales);
+  const used = list.filter((c) => c.tests > 0 || c.scales.count > 0).length;
+  const empty = list.length - used;
+
+  const labels: ConceptsDirectoryLabels = {
+    tabCanonical: t("concepts.tab.canonical", { n: list.length }),
+    tabUnmapped: t("concepts.tab.unmapped", { n: unmapped.length }),
+    kpiWithEvidence: t("concepts.kpi.withEvidence"),
+    kpiAwaiting: t("concepts.kpi.awaiting"),
+    kpiScales: t("concepts.kpi.scales"),
+    kpiUnmapped: t("concepts.kpi.unmapped"),
+    searchPlaceholder: t("concepts.search.placeholder"),
+    allDomains: t("concepts.filter.allDomains"),
+    allStatus: t("concepts.filter.allStatus", { n: list.length }),
+    activeOnly: t("concepts.filter.activeOnly", { n: used }),
+    emptyOnly: t("concepts.filter.emptyOnly", { n: empty }),
+    sortTests: t("concepts.sort.tests"),
+    sortPapers: t("concepts.sort.papers"),
+    sortScales: t("concepts.sort.scales"),
+    sortName: t("concepts.sort.name"),
+    groupByDomain: t("concepts.group.byDomain"),
+    groupFlat: t("concepts.group.flat"),
+    colConcept: t("concepts.col.concept"),
+    colAliases: t("concepts.col.aliases"),
+    colRoles: t("concepts.col.roles"),
+    colEvidence: t("concepts.col.evidence"),
+    colVariants: t("concepts.col.variants"),
+    colRelated: t("concepts.col.related"),
+    none: t("concepts.none"),
+    noneYet: t("concepts.noneYet"),
+    noPapers: t("concepts.badge.noPapers"),
+    higherOrder: t("concepts.badge.higherOrder"),
+    subDimension: t("concepts.badge.subDimension"),
+    openDossier: t("concepts.action.dossier"),
+    findTests: t("concepts.action.findTests"),
+    unmappedIntro: t("concepts.unmapped.intro"),
+    noMatch: t("concepts.noMatch"),
+    testsLabel: t("concepts.col.tests").toLowerCase(),
+    papersLabel: t("concepts.col.papers").toLowerCase(),
+    domainLabels: {
+      social_media: label(t, "domain", "social_media"),
+      branding: label(t, "domain", "branding"),
+      ethics: label(t, "domain", "ethics"),
+      consumer_behavior: label(t, "domain", "consumer_behavior"),
+      unknown: label(t, "domain", "unknown"),
+    },
+  };
+
   return (
     <article className="about" data-testid="concepts">
       <h1>{t("concepts.title")}</h1>
@@ -27,36 +75,7 @@ export default async function ConceptsPage() {
       <p className="muted" data-testid="concepts-total">
         {t("concepts.total", { n: list.length, used })}
       </p>
-      <div className="matrix-scroll">
-        <table className="about-table">
-          <thead>
-            <tr>
-              <th>{t("concepts.col.concept")}</th>
-              <th>{t("concepts.col.aliases")}</th>
-              <th>{t("concepts.col.used")}</th>
-              <th>{t("concepts.col.tests")}</th>
-              <th>{t("concepts.col.papers")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((c) => {
-              const others = c.aliases.filter((a) => normalise(a) !== normalise(c.canonical_name));
-              return (
-                <tr key={c.id} data-testid={`concept-${c.id}`}>
-                  <th scope="row">
-                    <Link href={`/?${queryToSearch({ ...DEFAULT_QUERY, a: c.canonical_name })}`}>{c.canonical_name}</Link>
-                    <div className="muted">{c.definition}</div>
-                  </th>
-                  <td>{others.length ? others.join("; ") : <span className="muted">{t("concepts.none")}</span>}</td>
-                  <td>{c.usedNames.length ? c.usedNames.map((u) => `${u.label} (${u.n})`).join("; ") : <span className="muted">{t("concepts.noneYet")}</span>}</td>
-                  <td>{c.tests}</td>
-                  <td>{c.papers}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <ConceptsDirectory concepts={list} unmapped={unmapped} lang={lang} labels={labels} />
     </article>
   );
 }

@@ -169,9 +169,14 @@ Chiều tác động:      ＋ Dương 4    － Âm 27    ∅ Không có ý ngh�
 * Mobile: dạng thẻ chỉ đọc.
 
 ### 8.5. Trang Khái niệm
-* Định nghĩa chuẩn + mọi định nghĩa gốc (kèm trích dẫn, số trang).
-* Thang đo đã dùng: nguồn, số item, nội dung item, α / CR / AVE.
-* Mạng quan hệ: tiền tố, hệ quả, vai trò trung gian / điều tiết; cảnh báo jingle–jangle.
+> **Tình trạng (bước P3.4, 25/10/2026; nâng cấp C.1–C.4 chốt 07/12/2026):** đã làm bản bảng tĩnh `/concepts` ở P3.4. Đang nâng cấp theo **Giai đoạn 3e (`C.1`–`C.4`)**:
+* **Danh mục `/concepts`**: thanh tổng quan độ phủ Ontology; tìm kiếm tức thì + lọc 4 miền; **2 góc nhìn**: (1) *Khái niệm chuẩn* gom nhóm các khái niệm gần nhau theo miền & cây Cha–Con (giữ nguyên 100% tên và định nghĩa chuẩn bằng tiếng Anh học thuật, bổ sung **phụ đề thuật ngữ tiếng Việt ngắn** cạnh tên tiếng Anh ở chế độ `VI`) và (2) *Biến mở rộng chưa gộp trong kho*; sửa cuộn kép với `thead` `sticky` và thẻ mobile.
+* **Hồ sơ Khái niệm `/concepts/[id]`**:
+  * Construct Passport: định nghĩa chuẩn + nguồn kinh điển, tên đã gộp, phân cấp cha–con (tùy chọn gộp bằng chứng từ các chiều thành phần).
+  * **Mạng quan hệ 3 cột**: tiền tố (`X → Z`), trung gian / điều tiết, hệ quả (`Z → Y`), kèm lý thuyết nền thường đi cùng; bấm nhánh mở sang trang chủ hoặc xem kiểm định tại chỗ.
+  * Đối chiếu **Định nghĩa gốc** và **Ngân hàng Thang đo**: nguồn, số item, `Reflective`/`Formative`, nội dung câu hỏi `items[]`, α / CR / AVE / HTMT, bấm 1 lần mở đúng trang PDF.
+  * **Cảnh báo jingle–jangle**: ranh giới `RETIRED_ALIASES`, các biến họ hàng đang giữ tách trong kho, cảnh báo khác biệt `Reflective`/`Formative` hoặc số item.
+  * Dữ liệu tương quan & ô điều kiện thực nghiệm liên quan; xuất **Word APA 7 / Excel** cho riêng hồ sơ khái niệm.
 
 ### 8.6. Trang Lý thuyết
 * Bài sử dụng theo vai trò (`mentioned` → `extended`); khái niệm thường đi cùng; bối cảnh phổ biến; xu hướng theo năm.

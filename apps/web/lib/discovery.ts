@@ -38,12 +38,14 @@ export interface ScaleRow {
   studyId: string;
   naturalKey: string;
   constructOriginal: string;
+  canonicalConstructId?: string | null;
   canonicalName: string | null;
   domain: string | null;
   definition: string | null;
   scaleSource: string | null;
   adapted: boolean | null;
   nItems: number | null;
+  items?: string[];
   scaleType: string | null;
   order: string | null;
   alpha: number | null;

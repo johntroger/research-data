@@ -69,6 +69,8 @@ export interface PathRow {
   dv_construct_id: string | null;
   mediator_labels: string[];
   moderator_labels: string[];
+  mediator_ids?: string[];
+  moderator_ids?: string[];
   /** Other predictors in the same model, as the paper lists them (differs between two statements of one relationship). */
   model_covariates?: string[];
   effect_type: "direct" | "indirect" | "interaction" | "total" | "control";

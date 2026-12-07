@@ -2,6 +2,12 @@
 
 > Tách từ `PROJECT_PLAN.md` (Mục 0) ở bước 0.9. Phiên bản mới nhất ở trên cùng.
 
+### Version 3.9.120 (so với 3.9.119)
+
+| # | Thay đổi | Lý do |
+| :--- | :--- | :--- |
+| 1 | Thêm **Giai đoạn 3e** trong `PROJECT_PLAN.md` và cập nhật Mục 8.5 trong `docs/ux-spec.md` (4 bước `C.1`–`C.4`): nâng cấp `/concepts` thành Construct & Measurement Studio (gom nhóm các khái niệm gần nhau vào cùng 1 tab + mở thêm góc nhìn Biến mở rộng chưa gộp; giữ nguyên 100% tên & định nghĩa chuẩn tiếng Anh kèm phụ đề thuật ngữ tiếng Việt ngắn cho 41 khái niệm chuẩn; xây dựng trang riêng `/concepts/[id]` đầy đủ mạng quan hệ 3 cột, đối chiếu định nghĩa gốc, ngân hàng thang đo kèm `items[]`, cảnh báo Jingle–Jangle và xuất Word APA 7 / Excel; liên thông `/`, `/matrix`, `/map`, `/papers/[id]`) | Chủ dự án chốt phương án nâng cấp toàn diện `/concepts` ngày 07/12/2026 sau khảo sát thực tế bản live và mã nguồn |
+
 ### Version 3.9.119 (so với 3.9.118)
 
 | # | Thay đổi | Lý do |

@@ -3,7 +3,13 @@
  * so the web sees exactly what visitors are allowed to see (RLS: no hidden fields, no runs).
  */
 import type { Badge } from "@research-data/schema";
-import type { ConceptDetail } from "./concepts";
+import {
+  buildConceptDossier,
+  type ConceptConditionRow,
+  type ConceptDetail,
+  type ConceptDossier,
+  type DossierCorrelationInput,
+} from "./concepts";
 import type { DataRelease } from "./release";
 import { canonicalizeTheory, theoryFamilyOf } from "./theory-taxonomy";
 import type { DiscoveryItem, ScaleRow } from "./discovery";
@@ -272,6 +278,7 @@ export async function listScaleRows(): Promise<ScaleRow[]> {
       scale_source: string | null;
       adapted: boolean | null;
       n_items: number | null;
+      items: string[];
       scale_type: string | null;
       construct_order: string | null;
       alpha: number | null;
@@ -282,7 +289,7 @@ export async function listScaleRows(): Promise<ScaleRow[]> {
       reliability_evidence: { printed_page: string | null; pdf_page_index: number } | null;
       definition_evidence: { printed_page: string | null; pdf_page_index: number } | null;
     }>(
-      "measurements?select=id,paper_id,study_id,natural_key,construct_label_original,canonical_construct_id,definition,scale_source,adapted,n_items,scale_type,construct_order,alpha,cr,ave,htmt_max,badge,reliability_evidence:evidence!measurements_reliability_evidence_id_fkey(printed_page,pdf_page_index),definition_evidence:evidence!measurements_definition_evidence_id_fkey(printed_page,pdf_page_index)&order=paper_id,natural_key",
+      "measurements?select=id,paper_id,study_id,natural_key,construct_label_original,canonical_construct_id,definition,scale_source,adapted,n_items,items,scale_type,construct_order,alpha,cr,ave,htmt_max,badge,reliability_evidence:evidence!measurements_reliability_evidence_id_fkey(printed_page,pdf_page_index),definition_evidence:evidence!measurements_definition_evidence_id_fkey(printed_page,pdf_page_index)&order=paper_id,natural_key",
     ),
     restAll<{ id: string; canonical_name: string; domain: string }>("constructs?select=id,canonical_name,domain&order=id"),
   ]);
@@ -296,12 +303,14 @@ export async function listScaleRows(): Promise<ScaleRow[]> {
       studyId: r.study_id,
       naturalKey: r.natural_key,
       constructOriginal: r.construct_label_original,
+      canonicalConstructId: r.canonical_construct_id,
       canonicalName: c?.canonical_name ?? null,
       domain: c?.domain ?? null,
       definition: r.definition,
       scaleSource: r.scale_source,
       adapted: r.adapted,
       nItems: r.n_items,
+      items: r.items ?? [],
       scaleType: r.scale_type,
       order: r.construct_order,
       alpha: r.alpha,
@@ -352,7 +361,7 @@ const PAPER_INFO_COLUMNS = "title,authors,year,journal,citekey,apa_citation,doi"
 /** A test with its study and evidence page, without its paper (see attachPapers). */
 const PATH_BASE_COLUMNS =
   "id,paper_id,study_id,natural_key,hypothesis_code,iv_label_original,dv_label_original,iv_construct_id,dv_construct_id," +
-  "mediator_labels,moderator_labels,model_covariates,effect_type,estimate_type,estimate,se,ci_low,ci_high,p_value,p_reported_as,status,observed_sign,significant,badge," +
+  "mediator_labels,moderator_labels,mediator_ids,moderator_ids,model_covariates,effect_type,estimate_type,estimate,se,ci_low,ci_high,p_value,p_reported_as,status,observed_sign,significant,badge," +
   "studies(study_label,research_design,samples(n,sample_type,country_iso)),evidence(printed_page,pdf_page_index,table_or_figure)";
 
 /** The same with the paper embedded: for the tests of one paper, where the repetition costs nothing. */
@@ -455,6 +464,7 @@ export async function getPaperSheet(paperId: string, fields: ExtractedField[], m
       study_id: string;
       natural_key: string;
       construct_label_original: string;
+      canonical_construct_id: string | null;
       definition: string | null;
       scale_source: string | null;
       adapted: boolean | null;
@@ -471,7 +481,7 @@ export async function getPaperSheet(paperId: string, fields: ExtractedField[], m
       reliability_evidence: { printed_page: string | null; pdf_page_index: number } | null;
       definition_evidence: { printed_page: string | null; pdf_page_index: number } | null;
     }>(
-      `measurements?select=id,study_id,natural_key,construct_label_original,definition,scale_source,adapted,n_items,items,scale_type,construct_order,alpha,cr,ave,htmt_max,badge,constructs(canonical_name),reliability_evidence:evidence!measurements_reliability_evidence_id_fkey(printed_page,pdf_page_index),definition_evidence:evidence!measurements_definition_evidence_id_fkey(printed_page,pdf_page_index)&paper_id=eq.${paperId}&order=natural_key,id`,
+      `measurements?select=id,study_id,natural_key,construct_label_original,canonical_construct_id,definition,scale_source,adapted,n_items,items,scale_type,construct_order,alpha,cr,ave,htmt_max,badge,constructs(canonical_name),reliability_evidence:evidence!measurements_reliability_evidence_id_fkey(printed_page,pdf_page_index),definition_evidence:evidence!measurements_definition_evidence_id_fkey(printed_page,pdf_page_index)&paper_id=eq.${paperId}&order=natural_key,id`,
     ),
     restAll<{
       id: string;
@@ -524,6 +534,7 @@ export async function getPaperSheet(paperId: string, fields: ExtractedField[], m
       study_id: m.study_id,
       natural_key: m.natural_key,
       construct_label_original: m.construct_label_original,
+      canonical_construct_id: m.canonical_construct_id,
       canonical_name: m.constructs?.canonical_name ?? null,
       definition: m.definition,
       scale_source: m.scale_source,
@@ -626,12 +637,147 @@ export async function getLatestRelease(): Promise<DataRelease | null> {
   }
 }
 
-/** The canonical concepts with their definitions and other names (the "Khái niệm" page). */
+/** The canonical concepts with their definitions, domains, hierarchy and other names. */
 export async function listConceptDetails(): Promise<ConceptDetail[]> {
-  const rows = await restAll<{ id: string; canonical_name: string; canonical_definition: string; definition_source: string; construct_aliases: { alias: string }[] }>(
-    "constructs?select=id,canonical_name,canonical_definition,definition_source,construct_aliases(alias)&order=id",
+  const rows = await restAll<{
+    id: string;
+    canonical_name: string;
+    canonical_definition: string;
+    definition_source: string;
+    domain: string;
+    parent_construct_id: string | null;
+    construct_aliases: { alias: string }[];
+  }>("constructs?select=id,canonical_name,canonical_definition,definition_source,domain,parent_construct_id,construct_aliases(alias)&order=id");
+  return rows.map((r) => ({
+    id: r.id,
+    canonical_name: r.canonical_name,
+    definition: r.canonical_definition,
+    source: r.definition_source,
+    domain: r.domain,
+    parent_construct_id: r.parent_construct_id,
+    aliases: r.construct_aliases.map((a) => a.alias),
+  }));
+}
+
+/** Correlation matrices with cells and descriptives for Construct Dossier lookups. */
+export async function listConceptCorrelations(): Promise<DossierCorrelationInput[]> {
+  const matrices = await restAll<{
+    id: string;
+    paper_id: string;
+    study_id: string;
+    source_table: string;
+    n: number | null;
+    variables: { name: string; construct_id?: string | null }[];
+    evidence: { printed_page: string | null; pdf_page_index: number } | null;
+  }>("correlation_matrices?select=id,paper_id,study_id,source_table,n,variables,evidence(printed_page,pdf_page_index)&order=paper_id,natural_key");
+  if (matrices.length === 0) return [];
+  const [cells, descriptives] = await Promise.all([
+    restAll<{ matrix_id: string; i: number; j: number; r: number }>("matrix_cells?select=matrix_id,i,j,r&order=matrix_id,i,j"),
+    restAll<{ matrix_id: string; variable_index: number; mean: number | null; sd: number | null; alpha: number | null; cr: number | null; ave: number | null }>(
+      "matrix_descriptives?select=matrix_id,variable_index,mean,sd,alpha,cr,ave&order=matrix_id,variable_index",
+    ),
+  ]);
+  const cellsBy = new Map<string, { i: number; j: number; r: number }[]>();
+  for (const c of cells) cellsBy.set(c.matrix_id, [...(cellsBy.get(c.matrix_id) ?? []), c]);
+  const descBy = new Map<string, typeof descriptives>();
+  for (const d of descriptives) descBy.set(d.matrix_id, [...(descBy.get(d.matrix_id) ?? []), d]);
+  return matrices.map((m) => ({
+    id: m.id,
+    paper_id: m.paper_id,
+    study_id: m.study_id,
+    source_table: m.source_table,
+    n: m.n,
+    variables: m.variables ?? [],
+    descriptives: descBy.get(m.id) ?? [],
+    cells: cellsBy.get(m.id) ?? [],
+    printed_page: m.evidence?.printed_page ?? null,
+    pdf_page_index: m.evidence?.pdf_page_index ?? null,
+  }));
+}
+
+/** Experimental condition cells across the corpus for Construct Dossier lookups. */
+export async function listConceptConditionCells(): Promise<(ConceptConditionRow & { dvConstructId: string | null })[]> {
+  const rows = await restAll<{
+    id: string;
+    paper_id: string;
+    study_id: string;
+    natural_key: string;
+    condition_label: string;
+    dv_label_original: string;
+    dv_construct_id: string | null;
+    mean: number | null;
+    sd: number | null;
+    se: number | null;
+    n: number | null;
+    test_stat_type: string | null;
+    test_stat_value: number | null;
+    p_value: number | null;
+    p_reported_as: string | null;
+    effect_size_reported: number | null;
+    effect_size_type: string | null;
+    badge: string;
+    evidence: { printed_page: string | null; pdf_page_index: number } | null;
+  }>(
+    "condition_cells?select=id,paper_id,study_id,natural_key,condition_label,dv_label_original,dv_construct_id,mean,sd,se,n,test_stat_type,test_stat_value,p_value,p_reported_as,effect_size_reported,effect_size_type,badge,evidence(printed_page,pdf_page_index)&order=paper_id,natural_key",
   );
-  return rows.map((r) => ({ id: r.id, canonical_name: r.canonical_name, definition: r.canonical_definition, source: r.definition_source, aliases: r.construct_aliases.map((a) => a.alias) }));
+  return rows.map((r) => ({
+    id: r.id,
+    paperId: r.paper_id,
+    studyId: r.study_id,
+    naturalKey: r.natural_key,
+    conditionLabel: r.condition_label,
+    dvLabelOriginal: r.dv_label_original,
+    dvConstructId: r.dv_construct_id,
+    mean: r.mean,
+    sd: r.sd,
+    se: r.se,
+    n: r.n,
+    testStatType: r.test_stat_type,
+    testStatValue: r.test_stat_value,
+    pValue: r.p_value,
+    pReportedAs: r.p_reported_as,
+    effectSizeReported: r.effect_size_reported,
+    effectSizeType: r.effect_size_type,
+    badge: r.badge,
+    printedPage: r.evidence?.printed_page ?? null,
+    pdfPageIndex: r.evidence?.pdf_page_index ?? null,
+  }));
+}
+
+/** Loads and assembles the full Construct Dossier and paper citation map for `/concepts/[id]` and its exports. */
+export async function loadConceptDossier(
+  conceptId: string,
+  opts?: { includeChildren?: boolean; includeWarn?: boolean },
+): Promise<{ dossier: ConceptDossier; paperCitations: Map<string, string> } | null> {
+  const [concepts, paths, scales, items, correlations, conditionCells] = await Promise.all([
+    listConceptDetails(),
+    listPathRows(),
+    listScaleRows(),
+    listDiscoveryItems(),
+    listConceptCorrelations(),
+    listConceptConditionCells(),
+  ]);
+  const theories = items.flatMap((p) => p.theories.map((th) => ({ paper_id: p.id, theory_name: th.name, application_role: th.role })));
+  const dossier = buildConceptDossier({
+    conceptId,
+    concepts,
+    paths,
+    scales,
+    theories,
+    correlations,
+    conditionCells,
+    includeChildren: opts?.includeChildren,
+    includeWarn: opts?.includeWarn,
+  });
+  if (!dossier) return null;
+  const paperCitations = new Map<string, string>();
+  for (const p of items) {
+    const names = (p.authors ?? []).map((a) => a.family ?? a.given ?? "").filter(Boolean);
+    const who = names.length === 0 ? null : names.length === 1 ? names[0]! : names.length === 2 ? `${names[0]} & ${names[1]}` : `${names[0]} et al.`;
+    const cit = who ? (p.year ? `${who} (${p.year})` : who) : (p.title ?? p.id);
+    paperCitations.set(p.id, cit);
+  }
+  return { dossier, paperCitations };
 }
 
 /** The canonical concepts with their other names. */
